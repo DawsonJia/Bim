@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A85994512F8989C300E36620 /* BimEngine in Frameworks */ = {isa = PBXBuildFile; productRef = A85994502F8989C300E36620 /* BimEngine */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		A85994322F8986F500E36620 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A85994512F8989C300E36620 /* BimEngine in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 				A85994262F8986F300E36620 /* bim */,
 				A85994342F8986F500E36620 /* bimTests */,
 				A859943E2F8986F500E36620 /* bimUITests */,
+				A859944F2F8989C300E36620 /* Frameworks */,
 				A85994252F8986F300E36620 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -90,6 +96,13 @@
 				A859943B2F8986F500E36620 /* bimUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A859944F2F8989C300E36620 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -112,6 +125,7 @@
 			);
 			name = bim;
 			packageProductDependencies = (
+				A85994502F8989C300E36620 /* BimEngine */,
 			);
 			productName = bim;
 			productReference = A85994242F8986F300E36620 /* bim.app */;
@@ -401,18 +415,17 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = RG4J7S2A32;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = bim/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.bim;
+				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.inputmethod.bim;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -433,18 +446,17 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = RG4J7S2A32;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = bim/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.bim;
+				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.inputmethod.bim;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -583,6 +595,14 @@
 			relativePath = "../bim-core";
 		};
 /* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A85994502F8989C300E36620 /* BimEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A859944E2F89877300E36620 /* XCLocalSwiftPackageReference "../bim-core" */;
+			productName = BimEngine;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A859941C2F8986F300E36620 /* Project object */;
 }
