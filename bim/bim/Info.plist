@@ -22,6 +22,8 @@
     <string>me.dawnera.inputmethod.bim</string>
     <key>InputMethodServerControllerClass</key>
     <string>BimInputController</string>
+    <key>InputMethodServerDelegateClass</key>
+    <string>BimInputController</string>
     <key>TISInputSourceID</key>
     <string>me.dawnera.inputmethod.bim</string>
     <key>TISIntendedLanguage</key>
@@ -44,10 +46,18 @@
                 <string>com.apple.inputmethod.nonRoman</string>
                 <key>TISIsAppleInternal</key>
                 <false/>
+                <key>tsInputModeDefaultStateKey</key>
+                <true/>
+                <key>tsInputModeIsVisibleKey</key>
+                <true/>
                 <key>tsVisibleName</key>
                 <string>bim</string>
             </dict>
         </dict>
+        <key>tsVisibleInputModeOrderedArrayKey</key>
+        <array>
+            <string>me.dawnera.inputmethod.bim.Chinese</string>
+        </array>
     </dict>
 </dict>
 </plist>
