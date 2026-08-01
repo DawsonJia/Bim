@@ -1,0 +1,134 @@
+# bim
+
+bim 是一个面向 macOS 的确定型中文输入法. 每个字符都有唯一编码, 输入 2 个或 3 个键后直接出字, 不需要从同音候选中选择.
+
+当前版本是一个 standalone InputMethodKit app, 支持 macOS 13 及以上系统. 它覆盖 3500 个常用汉字, 提供下一键提示和本地个性化联想, 并包含一个可独立测试的 Swift engine 和终端原型.
+
+## 输入方法
+
+- 2 键层: `字母 + 字母`, 共 676 个编码. 所有有效小鹤音节码先分配给同音字, 剩余槽位再按字频补齐.
+- 3 键层: `字母 + 控制符 + 字母`. 控制符为 `space`, `,`, `.`, `;`, `'`.
+- 空闲状态下, 这些控制符原样输出.
+- 首键后, 候选窗口显示下一键和对应字符. 它是学习提示, 每个完整编码仍然只有一个确定结果.
+- 汉字提交后, 光标旁会短暂显示最多 5 个可能的下一字及其完整编码. 联想提示不能点击或直接上屏, 用户仍需自己输入编码.
+
+示例:
+
+```text
+de -> 的
+ha -> 哈
+he -> 和
+hi -> 合
+ju -> 具
+jv -> 据
+qu -> 去
+qv -> 区
+```
+
+`ju/jv`, `qu/qv`, `xu/xv` 是有意保留的双槽. `u` 分配给该音节在固定频率表中的最高频字符, `v` 分配给次高频字符.
+
+组合期间的行为:
+
+- `Backspace` 删除一层未提交编码, 不删除已经提交的正文.
+- `Escape` 取消当前组合.
+- `Return` 提交尚未完成的原始编码, 不额外插入换行.
+- 无映射或被其他键打断的编码按原文提交, 不吞键.
+- `Command`, `Control`, `Option` 组合键不参与编码.
+
+## 个性化联想
+
+联想功能默认开启, 但不会改变字符的确定编码. 首次安装时使用随 app 提供的稀疏冷启动模型. 之后 bim 根据光标前 1 到 2 个受支持汉字, 在本机累计下一字的聚合权重. 个人样本越多, 排序越偏向用户自己的习惯; 旧习惯会逐步衰减, 数据量有固定上限.
+
+当前输入中的最后 32 个汉字先保留在可修正区. 在这一区间内按 `Backspace` 删除的字符不会进入长期模型. 标点, 换行, 明确的键盘边界, 切换应用或输入会话结束时, 已确定的部分才会汇总为统计. 如果程序化编辑或鼠标操作让上下文无法确认, bim 会丢弃待学习片段, 不猜测用户是否保留了原文.
+
+设置窗口中可以关闭 `联想提示和本地学习`, 也可以单独清除已经保存的个人计数. 关闭不会自动删除旧数据, 重新开启后可以继续使用; `清除本地学习数据...` 只删除个人数据, 不删除内置冷启动模型.
+
+## 构建和测试
+
+Engine 和 CLI 使用 Swift Package Manager:
+
+```sh
+cd bim-core
+swift test
+swift run BimCore
+```
+
+构建 macOS app:
+
+```sh
+xcodebuild \
+  -project bim/bim.xcodeproj \
+  -scheme bim \
+  -configuration Release \
+  -derivedDataPath /tmp/bim-derived \
+  build
+```
+
+产物位于 `/tmp/bim-derived/Build/Products/Release/bim.app`. 若只需要无签名的编译检查, 可追加 `CODE_SIGNING_ALLOWED=NO`.
+
+## 本地安装
+
+1. 如果曾安装旧的 prototype, 先在 Finder 中把旧 `bim.app` 移到废纸篓. 不要把新 bundle 合并覆盖到旧 bundle, 否则已删除的 `.appex` 可能残留.
+2. 将新构建的 `bim.app` 放入 `~/Library/Input Methods/`.
+3. 退出登录并重新登录 macOS.
+4. 打开 `系统设置 > 键盘 > 文本输入 > 编辑`, 在简体中文下添加 bim.
+5. 从菜单栏切换到 bim. 输入法菜单中的 `bim 设置...` 可以再次打开使用说明.
+
+正式分发应把 app 安装到 `/Library/Input Methods/`, 使用 Developer ID 签名的 `.pkg`, 并完成 notarization. macOS 不支持把第三方输入法作为 app extension 或通过 Mac App Store 分发. 参见 [Apple QA1810](https://developer.apple.com/library/archive/qa/qa1810/_index.html) 和 [Apple DTS 说明](https://developer.apple.com/forums/thread/134115).
+
+## 编码表
+
+唯一权威数据是 [encoding_table.json](bim-core/Sources/BimEngine/encoding_table.json). 它是按字符频率排序的 JSON array. `encoding`, `lookup` 和候选索引都由 engine 在加载时派生, 仓库中没有第二份 lookup 真源.
+
+生成器固定了上游 commit, CSV SHA-256 和 `pypinyin==0.55.0`:
+
+```sh
+uv run scripts/generate_encoding.py --check
+uv run scripts/generate_encoding.py
+```
+
+生成结果包含:
+
+- 3500 个唯一 Han 字符.
+- 676 个 2 键编码.
+- 2824 个 3 键编码.
+- 556 个保留槽位.
+
+双键层先让 396 个自然小鹤锚点由对应读音的最高频字符占用, 再让 `jv/qv/xv` 3 个配对槽使用同音次高频字符. 其余 277 个槽位分配给尚未入选的高频字符. 因此 `ha` 固定表示 `哈`, 不会被其他读音的高频字占用.
+
+全局锚点规则替换了早期开发版的 `频率前 676 字全部双键` 规则. 这是一次显式的不兼容编码迁移, 与上一版表相比有 2524 个字符的编码发生变化. 个人联想模型按字符而不是编码保存统计, 因此已有本地学习数据仍然有效.
+
+已经发布的字符编码属于用户记忆的一部分. 更新频率源或分配规则时, 必须把编码迁移视为显式的产品变更, 不能在普通构建中漂移.
+
+冷启动联想的权威产物是 [prediction_priors.json](bim-core/Sources/BimEngine/prediction_priors.json). 它由 [Rime Essay](https://github.com/rime/rime-essay) 的固定 revision 生成, 只保留 1 到 2 字上下文和最多 5 个后继权重. 生成器固定了源文件 SHA-256 和 `opencc==1.1.9`:
+
+```sh
+uv run scripts/generate_prediction_priors.py --check
+uv run scripts/generate_prediction_priors.py
+```
+
+生成资源包含 25,533 个稀疏上下文和 86,684 个候选权重. Rime Essay 使用 LGPL-3.0, 许可证副本随 engine resource 一起分发.
+
+## 隐私
+
+联想和本地学习默认开启. 运行时最多读取光标前 2 个受支持汉字, 保存 `1/2 字上下文 -> 下一字权重` 的聚合统计, 不保存完整句子或按键流水. 数据只写入 `~/Library/Application Support/me.dawnera.inputmethod.bim/personal-language-model.json`, 目录权限为 `0700`, 文件权限为 `0600`.
+
+输入法没有运行时网络请求, 不上传输入或个人模型. OSLog 仅记录不含字符, 编码或输入内容的生命周期和持久化错误. 设置页可以停止联想和学习, 或永久清除本地个人模型.
+
+开发时运行生成器会下载固定版本的公开编码频率表或 Rime Essay 数据, 这与输入法运行时完全分离.
+
+## 项目结构
+
+- `bim/`: standalone macOS InputMethodKit app.
+- `bim-core/`: `BimEngine` library, CLI 和 regression tests.
+- `scripts/`: 可复现的编码生成和检查工具.
+- `phase_docs/`: 各阶段目标, 决策和验收状态.
+- `prd.txt`: 编码空间和分配策略的详细设计.
+
+## 当前边界
+
+- 当前只支持 macOS, 不包含 iOS keyboard extension.
+- 联想只做教学提示, 不自动提交字符, 不提供大模型生成或整句续写.
+- 词组编码和 `[` 生僻字 escape layer 尚未实现. 现有 556 个空槽位为未来扩展保留.
+- TODO: 在真实日常输入中人工评估高频前 200 字, 再以显式版本迁移方式调整不顺手的稳定映射.
+- TODO: 安装后在支持垂直文本的真实客户端验证联想窗位置, 并验证超过 32 字后回删的长期统计行为.
