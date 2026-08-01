@@ -9,7 +9,11 @@ let package = Package(
     targets: [
         .target(
             name: "BimEngine",
-            resources: [.copy("encoding_table.json")]
+            resources: [
+                .copy("encoding_table.json"),
+                .copy("prediction_priors.json"),
+                .copy("rime-essay-LICENSE.txt"),
+            ]
         ),
         .executableTarget(
             name: "BimCore",

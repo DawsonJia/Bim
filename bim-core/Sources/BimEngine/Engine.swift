@@ -14,6 +14,7 @@ public struct EncodingTable: Sendable {
     public let entries: [EncodingEntry]
     public let encoding: [String: String]
     public let lookup: [String: String]
+    public let frequencyRank: [String: Int]
     public let candidates2: [String: [(char: String, secondKey: Character)]]
     public let candidates3: [String: [(char: String, thirdKey: Character)]]
 
@@ -46,6 +47,9 @@ public struct EncodingTable: Sendable {
         self.entries = entries
         self.encoding = encoding
         self.lookup = lookup
+        self.frequencyRank = Dictionary(
+            uniqueKeysWithValues: entries.enumerated().map { ($0.element.character, $0.offset) }
+        )
         self.candidates2 = candidates2
         self.candidates3 = candidates3
     }
