@@ -1,26 +1,28 @@
-# Phase 01 — 编码表设计
+# Phase 01 - 编码表设计
 
 ## 目标
-生成 bim 的完整字符编码表：3500+ 个常用汉字 → 键位映射。
+
+生成 3500 个常用汉字的确定型编码表, 并保证容量, 频率和小鹤锚点约束可以自动验证.
 
 ## 任务
 
-- [x] 获取现代汉语常用字表（按使用频率排序，来源：argb/hanzi-data）
-- [x] 整理小鹤双拼完整键位映射（以官方键盘图为准）
-- [x] 编写分配算法（两阶段）：
-  - 阶段1：每个小鹤键位分配给该键位上频率最高的字
-  - 阶段2：剩余字按频率优先分配同首键空闲槽（保留声母语义），再按人体工程学排序
-- [x] 输出编码表：`encoding_table.json`（含 encoding: char→keys 和 lookup: keys→char）
-- [ ] 人工审查高频前 200 字的键位合理性（可在 Phase 02 CLI 工具中交互验证）
+- [x] 固定现代汉语字频源的 upstream commit 和 SHA-256.
+- [x] 清洗输入, 只保留唯一单 Han 字符.
+- [x] 整理小鹤双拼 initial, final 和零声母映射.
+- [x] 让频率前 676 字全部获得 2 键编码.
+- [x] 将其余 2824 字分配到 3 键层.
+- [x] 保留 556 个空槽位.
+- [x] 将 `ju/jv`, `qu/qv`, `xu/xv` 作为成对语义槽.
+- [x] 收敛为单一 ordered JSON resource.
+- [x] 添加字符, 编码, 容量和频率顺序 regression tests.
+- [ ] TODO: 在真实输入中人工审查高频前 200 字. 调整必须作为显式稳定映射迁移.
 
 ## 产出
-`encoding_table.json` — bim 编码表
 
-## 关键设计决策
-- 小鹤键位作为锚点，高频字优先沿用（降低学习曲线）
-- 同声母字符尽量落在同首键槽位（zh→v*, sh→u*, ch→i*），候选提示按首键归类
-- 2键槽（676个）优先；溢出后用 3键槽（字母+控制符+字母）
-- ing 对应 K 键（非控制符），ying 可正常编码为 yk
+- `bim-core/Sources/BimEngine/encoding_table.json`.
+- `scripts/generate_encoding.py`.
+- `scripts/check_y.py`.
 
 ## 状态
-基本完成（待 Phase 02 人工验证）
+
+工程实现完成. 人工可用性评估保留为明确 TODO.
