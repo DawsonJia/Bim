@@ -11,6 +11,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settingsWindowController: NSWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        PersonalizationSettings.registerDefaults()
+        _ = PersonalizationStore.shared
+
         guard
             let connectionName = Bundle.main.object(forInfoDictionaryKey: "InputMethodConnectionName") as? String,
             let bundleIdentifier = Bundle.main.bundleIdentifier
@@ -28,6 +31,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        PersonalizationStore.shared.flush()
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showSettings()
         return true
@@ -39,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.title = "bim 设置"
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
-            window.setContentSize(NSSize(width: 600, height: 640))
+            window.setContentSize(NSSize(width: 600, height: 760))
             window.center()
             settingsWindowController = NSWindowController(window: window)
         }
