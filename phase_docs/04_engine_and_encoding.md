@@ -8,7 +8,8 @@
 
 - [x] 定义单一 canonical ordered encoding resource.
 - [x] 在 allocation 前清洗并验证 frequency data.
-- [x] 让最小按键目标优先于 anchor reservation.
+- [x] 让全局 anchor 语义优先, 剩余双键槽再按频率分配.
+- [x] 将旧开发表显式迁移到全局 anchor 规则, 并记录 2524 个字符的编码变化.
 - [x] 统一 `ju/jv`, `qu/qv`, `xu/xv` 双槽规则.
 - [x] 保留 frequency order in candidate hints.
 - [x] 让 engine 直接返回完整 `.literal(String)` fallback.
