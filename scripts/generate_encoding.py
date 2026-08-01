@@ -1,308 +1,367 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = [
-#   "pypinyin",
-#   "requests",
-# ]
+# dependencies = ["pypinyin==0.55.0"]
 # ///
-"""
-生成 bim 编码表
+"""Generate the single canonical bim encoding resource.
 
-小鹤双拼键位（以图片为准）：
-  Q=iu  W=ei  E=e   R=uan/van  T=ve/ue  Y=vn/un  U=sh/u  I=ch/i  O=o/uo  P=ie
-  A=a   S=ong/iong  D=ai  F=en  G=eng  H=ang  J=an  K=uai/ing  L=iang/uang
-  Z=ou  X=ia/ua  C=ao  V=zh/ui/v  B=in  N=iao  M=ian
-
-策略（两阶段）：
-阶段1 - 预留小鹤键位：
-  扫描全部字，把每个小鹤键位分配给该键位上频率最高的字。
-
-阶段2 - 分配剩余字：
-  按频率从高到低，优先分配同首键的空闲槽（如 zh→v*, sh→u*）保留声母语义；
-  同首键槽满才溢出到全局池。2键槽优先于3键槽，同类内按人体工程学排序。
+The source CSV and pypinyin version are pinned so that a released encoding does
+not move when an upstream branch or dependency changes. The first 676 cleaned
+characters receive every two-key slot. The remaining characters use three-key
+slots, preserving 556 slots for future phrases or extensions.
 """
 
+import argparse
 import csv
+import hashlib
 import io
 import json
 import sys
-import requests
-from pypinyin import lazy_pinyin, Style
+import urllib.request
+from pathlib import Path
 
-LETTERS = list('abcdefghijklmnopqrstuvwxyz')
-BIM_CONTROLS = [' ', ',', '.', ';', "'"]
+from pypinyin import Style, lazy_pinyin
 
-# 键盘行难度：主行=1，上行=2，下行=3
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_PATH = REPOSITORY_ROOT / "bim-core/Sources/BimEngine/encoding_table.json"
+
+SOURCE_REVISION = "8e72f289e9d2df48e59e90a1be627b485f864bf8"
+SOURCE_URL = (
+    "https://raw.githubusercontent.com/argb/hanzi-data/"
+    f"{SOURCE_REVISION}/"
+    "%E7%8E%B0%E4%BB%A3%E6%B1%89%E8%AF%AD%E6%B1%89%E5%AD%97%E9%A2%91%E7%8E%87%E8%A1%A8.csv"
+)
+SOURCE_SHA256 = "e61420b909b7b39876e5ff0840513184debbbab44c7f2bbfcf0f839ca79c1f83"
+
+LETTERS = tuple("abcdefghijklmnopqrstuvwxyz")
+BIM_CONTROLS = (" ", ",", ".", ";", "'")
+CHARACTER_COUNT = 3500
+TWO_KEY_CAPACITY = len(LETTERS) ** 2
+THREE_KEY_CAPACITY = len(LETTERS) ** 2 * len(BIM_CONTROLS)
+TOTAL_CAPACITY = TWO_KEY_CAPACITY + THREE_KEY_CAPACITY
+RESERVED_CAPACITY = TOTAL_CAPACITY - CHARACTER_COUNT
+
 KEY_ROW = {
-    'a': 1, 's': 1, 'd': 1, 'f': 1, 'g': 1,
-    'h': 1, 'j': 1, 'k': 1, 'l': 1,
-    'q': 2, 'w': 2, 'e': 2, 'r': 2, 't': 2,
-    'y': 2, 'u': 2, 'i': 2, 'o': 2, 'p': 2,
-    'z': 3, 'x': 3, 'c': 3, 'v': 3, 'b': 3, 'n': 3, 'm': 3,
+    "a": 1, "s": 1, "d": 1, "f": 1, "g": 1,
+    "h": 1, "j": 1, "k": 1, "l": 1,
+    "q": 2, "w": 2, "e": 2, "r": 2, "t": 2,
+    "y": 2, "u": 2, "i": 2, "o": 2, "p": 2,
+    "z": 3, "x": 3, "c": 3, "v": 3, "b": 3, "n": 3, "m": 3,
 }
 
-# ── 小鹤双拼映射（以键盘图为准）─────────────────────────────────────────────
 XIAOHE_INITIAL = {
-    'b': 'b', 'p': 'p', 'm': 'm', 'f': 'f',
-    'd': 'd', 't': 't', 'n': 'n', 'l': 'l',
-    'g': 'g', 'k': 'k', 'h': 'h',
-    'j': 'j', 'q': 'q', 'x': 'x',
-    'zh': 'v', 'ch': 'i', 'sh': 'u',
-    'z': 'z', 'c': 'c', 's': 's',
-    'r': 'r', 'y': 'y', 'w': 'w',
+    "b": "b", "p": "p", "m": "m", "f": "f",
+    "d": "d", "t": "t", "n": "n", "l": "l",
+    "g": "g", "k": "k", "h": "h",
+    "j": "j", "q": "q", "x": "x",
+    "zh": "v", "ch": "i", "sh": "u",
+    "z": "z", "c": "c", "s": "s",
+    "r": "r", "y": "y", "w": "w",
 }
 
 XIAOHE_FINAL = {
-    # 单韵母
-    'a': 'a', 'o': 'o', 'e': 'e', 'i': 'i', 'u': 'u', 'v': 'v',  # v=ü
-    # 复韵母
-    'ei': 'w',                  # W
-    'ai': 'd',                  # D
-    'ao': 'c',                  # C
-    'ou': 'z',                  # Z
-    'iu': 'q',                  # Q
-    'ie': 'p',                  # P
-    'ia': 'x', 'ua': 'x',      # X
-    'uo': 'o',                  # O
-    'ui': 'v',                  # V（与 ü 同键，无歧义）
-    'ue': 't', 've': 't',       # T
-    # 鼻韵母
-    'an': 'j',                  # J
-    'en': 'f',                  # F
-    'in': 'b',                  # B
-    'un': 'y', 'vn': 'y',      # Y（ün 与 un 同键）
-    'uan': 'r', 'van': 'r',    # R（üan 与 uan 同键）
-    'ian': 'm',                 # M
-    'ang': 'h',                 # H
-    'eng': 'g',                 # G
-    'ing': 'k',                 # K（与 uai 同键，无歧义）
-    'ong': 's', 'iong': 's',   # S
-    'iang': 'l', 'uang': 'l',  # L
-    'iao': 'n',                 # N
-    'uai': 'k',                 # K
-    'er': 'r',                  # R（兼容，er 只作独立音节）
+    "a": "a", "o": "o", "e": "e", "i": "i", "u": "u", "v": "v",
+    "ei": "w", "ai": "d", "ao": "c", "ou": "z",
+    "iu": "q", "ie": "p", "ia": "x", "ua": "x", "uo": "o",
+    "ui": "v", "ue": "t", "ve": "t",
+    "an": "j", "en": "f", "in": "b", "un": "y", "vn": "y",
+    "uan": "r", "van": "r", "ian": "m", "ang": "h", "eng": "g",
+    "ing": "k", "ong": "s", "iong": "s", "iang": "l", "uang": "l",
+    "iao": "n", "uai": "k", "er": "r",
 }
 
-# 零声母音节 → (键1, 键2)
-# 规则（以小鹤实际为准）：
-#   1字母（a/o/e）：aa / oo / ee
-#   2字母：全拼直用
-#   3+字母：首字母 + 底层韵母键
 ZERO_INITIAL = {
-    # 1字母
-    'a': ('a', 'a'), 'o': ('o', 'o'), 'e': ('e', 'e'),
-    # 2字母（全拼）
-    'ai': ('a', 'i'), 'ei': ('e', 'i'), 'ao': ('a', 'o'),
-    'ou': ('o', 'u'), 'an': ('a', 'n'), 'en': ('e', 'n'),
-    'er': ('e', 'r'),
-    'yi': ('y', 'i'), 'ya': ('y', 'a'), 'ye': ('y', 'e'),
-    'wu': ('w', 'u'), 'wa': ('w', 'a'), 'wo': ('w', 'o'),
-    # 3字母（首字母 + 剩余字面拼音的Xiaohe键）
-    'ang': ('a', 'h'),   # ang  → H
-    'eng': ('e', 'g'),   # eng  → G
-    'yao': ('y', 'c'),   # ao   → C
-    'you': ('y', 'z'),   # ou   → Z
-    'yan': ('y', 'j'),   # an   → J
-    'yin': ('y', 'b'),   # in   → B
-    'yue': ('y', 't'),   # ue   → T
-    'yun': ('y', 'y'),   # un   → Y
-    'ying': ('y', 'k'),  # ing  → K
-    'wai': ('w', 'd'),   # ai   → D
-    'wei': ('w', 'w'),   # ei   → W
-    'wan': ('w', 'j'),   # an   → J
-    'wen': ('w', 'f'),   # en   → F
-    # 4字母（首字母 + 剩余字面拼音的Xiaohe键）
-    'yang': ('y', 'h'),  # ang  → H
-    'yong': ('y', 's'),  # ong  → S
-    'yuan': ('y', 'r'),  # uan  → R
-    'wang': ('w', 'h'),  # ang  → H
-    'weng': ('w', 'g'),  # eng  → G
+    "a": ("a", "a"), "o": ("o", "o"), "e": ("e", "e"),
+    "ai": ("a", "i"), "ei": ("e", "i"), "ao": ("a", "o"),
+    "ou": ("o", "u"), "an": ("a", "n"), "en": ("e", "n"),
+    "er": ("e", "r"),
+    "yi": ("y", "i"), "ya": ("y", "a"), "ye": ("y", "e"),
+    "wu": ("w", "u"), "wa": ("w", "a"), "wo": ("w", "o"),
+    "ang": ("a", "h"), "eng": ("e", "g"),
+    "yao": ("y", "c"), "you": ("y", "z"), "yan": ("y", "j"),
+    "yin": ("y", "b"), "yue": ("y", "t"), "yun": ("y", "y"),
+    "ying": ("y", "k"), "wai": ("w", "d"), "wei": ("w", "w"),
+    "wan": ("w", "j"), "wen": ("w", "f"), "yang": ("y", "h"),
+    "yong": ("y", "s"), "yuan": ("y", "r"), "wang": ("w", "h"),
+    "weng": ("w", "g"),
 }
+
+PAIRED_SYLLABLE_CODES = {
+    "ju": (("j", "u"), ("j", "v")),
+    "qu": (("q", "u"), ("q", "v")),
+    "xu": (("x", "u"), ("x", "v")),
+}
+
+HAN_RANGES = (
+    (0x3400, 0x4DBF),
+    (0x4E00, 0x9FFF),
+    (0xF900, 0xFAFF),
+    (0x20000, 0x323AF),
+)
+
+Slot = tuple[str, ...]
+Entry = tuple[str, str]
+
+
+def is_single_han(value: str) -> bool:
+    return len(value) == 1 and any(start <= ord(value) <= end for start, end in HAN_RANGES)
 
 
 def pinyin_to_xiaohe(syllable: str) -> tuple[str, str] | None:
-    """拼音音节 → 小鹤双拼两键，失败返回 None"""
-    syl = syllable.lower().replace('ü', 'v')
-
-    if syl in ZERO_INITIAL:
-        k1, k2 = ZERO_INITIAL[syl]
-        return (k1, k2)
+    """Convert one pinyin syllable to its two-key Xiaohe anchor."""
+    syllable = syllable.lower().replace("ü", "v").replace("u:", "v")
+    if syllable in ZERO_INITIAL:
+        return ZERO_INITIAL[syllable]
 
     initial = next(
-        (ini for ini in sorted(XIAOHE_INITIAL, key=len, reverse=True)
-         if syl.startswith(ini)),
-        None
+        (candidate for candidate in sorted(XIAOHE_INITIAL, key=len, reverse=True)
+         if syllable.startswith(candidate)),
+        None,
     )
     if initial is None:
         return None
 
-    final = syl[len(initial):]
-    if not final:
-        return None
-
-    k1 = XIAOHE_INITIAL[initial]
-    k2 = XIAOHE_FINAL.get(final)
-    return None if k2 is None else (k1, k2)
+    final = syllable[len(initial):]
+    second_key = XIAOHE_FINAL.get(final)
+    return None if second_key is None else (XIAOHE_INITIAL[initial], second_key)
 
 
-def ergonomic_score(keys: tuple) -> int:
-    return sum(KEY_ROW[k] for k in keys if k in KEY_ROW)
+def ergonomic_score(slot: Slot) -> int:
+    return sum(KEY_ROW.get(key, 0) for key in slot)
 
 
-def load_frequency_list() -> list[str]:
-    url = (
-        "https://raw.githubusercontent.com/argb/hanzi-data/master/"
-        "%E7%8E%B0%E4%BB%A3%E6%B1%89%E8%AF%AD%E6%B1%89%E5%AD%97%E9%A2%91%E7%8E%87%E8%A1%A8.csv"
-    )
-    print("Downloading character frequency list...")
-    resp = requests.get(url, timeout=30)
-    resp.raise_for_status()
-    chars = [row['汉字'] for row in csv.DictReader(io.StringIO(resp.text)) if row.get('汉字')]
-    print(f"Loaded {len(chars)} characters")
-    return chars
+def source_bytes(source_file: Path | None) -> bytes:
+    if source_file is not None:
+        data = source_file.read_bytes()
+    else:
+        print(f"Downloading pinned frequency source at {SOURCE_REVISION}...")
+        with urllib.request.urlopen(SOURCE_URL, timeout=30) as response:
+            data = response.read()
+
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != SOURCE_SHA256:
+        raise ValueError(f"Frequency source SHA-256 mismatch: expected {SOURCE_SHA256}, got {digest}")
+    return data
 
 
-def generate_encoding_table(chars: list[str]) -> dict[str, str]:
-    # 预计算每个字的小鹤键位和声母首键
-    char_xiaohe: dict[str, tuple[str, str] | None] = {}
-    char_first_key: dict[str, str | None] = {}
-    for char in chars:
-        py = lazy_pinyin(char, style=Style.NORMAL)
-        if py:
-            combo = pinyin_to_xiaohe(py[0])
-            char_xiaohe[char] = combo
-            char_first_key[char] = combo[0] if combo else None
-
-    # 阶段1：每个小鹤键位分配给该键位上频率最高的字
-    encoding: dict[str, str] = {}
-    used: set[tuple] = set()
-
-    for char in chars:
-        combo = char_xiaohe.get(char)
-        if combo and combo not in used:
-            encoding[char] = ''.join(combo)
-            used.add(combo)
-
-    # 阶段2：剩余字按频率分配空闲槽
-    # 优先级（从高到低）：
-    #   2a. 3键槽 (k1, ctrl, k2)：两端键与小鹤编码完全匹配，只是中间插控制符
-    #   2b. 2键槽 (k1, *)：同首键，不同尾键
-    #   2c. 3键槽 (k1, ctrl, *)：同首键，尾键自由
-    #   2d. 全局兜底
-
-    # 预建索引：空闲3键槽按 (k1, k2) 分组
-    free_3key_by_ends: dict[tuple[str, str], list[tuple]] = {}
-    for a in LETTERS:
-        for c in BIM_CONTROLS:
-            for b in LETTERS:
-                key = (a, b)
-                free_3key_by_ends.setdefault(key, []).append((a, c, b))
-
-    free_2key_by_first: dict[str, list[tuple]] = {}
-    for a in LETTERS:
-        free_2key_by_first[a] = sorted(
-            [(a, b) for b in LETTERS if (a, b) not in used],
-            key=ergonomic_score
-        )
-
-    free_3key_by_first: dict[str, list[tuple]] = {}
-    for a in LETTERS:
-        free_3key_by_first[a] = sorted(
-            [(a, c, b) for c in BIM_CONTROLS for b in LETTERS],
-            key=ergonomic_score
-        )
-
-    global_pool: list[tuple] = sorted(
-        [s for s in [(a, b) for a in LETTERS for b in LETTERS] if s not in used],
-        key=ergonomic_score
-    ) + sorted(
-        [(a, c, b) for a in LETTERS for c in BIM_CONTROLS for b in LETTERS],
-        key=ergonomic_score
-    )
-
-    def pick(slots: list[tuple]) -> tuple | None:
-        for i, slot in enumerate(slots):
-            if slot not in used:
-                slots.pop(i)
-                return slot
-        return None
-
-    for char in chars:
-        if char in encoding:
+def clean_frequency_list(data: bytes) -> list[str]:
+    rows = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+    characters: list[str] = []
+    seen: set[str] = set()
+    for row in rows:
+        character = (row.get("汉字") or "").strip()
+        if not is_single_han(character) or character in seen:
             continue
-
-        xiaohe = char_xiaohe.get(char)   # (k1, k2) or None
-        fk = char_first_key.get(char)    # k1 or None
-        slot = None
-
-        # 2a. 3键槽两端匹配 (k1, ctrl, k2)
-        if xiaohe:
-            ends_pool = free_3key_by_ends.get(xiaohe, [])
-            slot = pick(ends_pool)
-
-        # 2b. 2键槽同首键
-        if slot is None and fk:
-            slot = pick(free_2key_by_first[fk])
-
-        # 2c. 3键槽同首键
-        if slot is None and fk:
-            slot = pick(free_3key_by_first[fk])
-
-        # 2d. 全局兜底
-        if slot is None:
-            slot = pick(global_pool)
-
-        if slot:
-            encoding[char] = ''.join(slot)
-            used.add(slot)
-        else:
-            print(f"WARNING: No slot for {char}", file=sys.stderr)
-
-    used_2key = sum(1 for v in encoding.values() if len(v) == 2)
-    xiaohe_count = sum(
-        1 for c in chars
-        if char_xiaohe.get(c) and ''.join(char_xiaohe[c]) == encoding.get(c, '')
-    )
-    print(f"\nStats:")
-    print(f"  Total chars encoded : {len(encoding)}")
-    print(f"  Xiaohe slots used   : {xiaohe_count}")
-    print(f"  2-key slots used    : {used_2key} / {26 * 26}")
-    return encoding
+        seen.add(character)
+        characters.append(character)
+    return characters
 
 
-def main():
-    chars = load_frequency_list()[:4000]
-    encoding = generate_encoding_table(chars)
+def load_frequency_list(source_file: Path | None = None) -> list[str]:
+    characters = clean_frequency_list(source_bytes(source_file))
+    if len(characters) < CHARACTER_COUNT:
+        raise ValueError(f"Frequency source contains only {len(characters)} valid unique Han characters")
+    print(f"Loaded {len(characters)} valid unique Han characters")
+    return characters[:CHARACTER_COUNT]
 
-    output = {
-        "encoding": encoding,
-        "lookup": {v: k for k, v in encoding.items()},
+
+def pick(slots: list[Slot], used: set[Slot]) -> Slot | None:
+    while slots:
+        slot = slots.pop(0)
+        if slot not in used:
+            return slot
+    return None
+
+
+def generate_encoding_table(characters: list[str]) -> list[Entry]:
+    if len(characters) != CHARACTER_COUNT:
+        raise ValueError(f"Expected exactly {CHARACTER_COUNT} characters, got {len(characters)}")
+
+    syllables: dict[str, str] = {}
+    anchors: dict[str, tuple[str, str] | None] = {}
+    for character in characters:
+        pinyin = lazy_pinyin(character, style=Style.NORMAL)
+        syllable = pinyin[0].lower() if pinyin else ""
+        syllables[character] = syllable
+        anchors[character] = pinyin_to_xiaohe(syllable)
+
+    encoding: dict[str, Slot] = {}
+    used: set[Slot] = set()
+    two_key_characters = characters[:TWO_KEY_CAPACITY]
+
+    # Reserve both semantic forms before general Xiaohe anchors claim the slots.
+    for syllable, codes in PAIRED_SYLLABLE_CODES.items():
+        matches = [character for character in two_key_characters if syllables[character] == syllable]
+        if len(matches) < len(codes):
+            raise ValueError(f"Not enough high-frequency {syllable} characters for paired slots")
+        for character, code in zip(matches[:len(codes)], codes, strict=True):
+            encoding[character] = code
+            used.add(code)
+
+    # Keep the highest-frequency character for every remaining Xiaohe anchor.
+    for character in two_key_characters:
+        anchor = anchors[character]
+        if character not in encoding and anchor is not None and anchor not in used:
+            encoding[character] = anchor
+            used.add(anchor)
+
+    free_two_by_first = {
+        first: sorted(
+            [(first, second) for second in LETTERS if (first, second) not in used],
+            key=ergonomic_score,
+        )
+        for first in LETTERS
     }
-    with open("encoding_table.json", 'w', encoding='utf-8') as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
-    print("\nOutput: encoding_table.json")
+    free_two_global = sorted(
+        [(first, second) for first in LETTERS for second in LETTERS if (first, second) not in used],
+        key=ergonomic_score,
+    )
 
-    print("\nTop 30 characters:")
-    for char in list(encoding.keys())[:30]:
-        print(f"  {char} → {encoding[char]}")
+    for character in two_key_characters:
+        if character in encoding:
+            continue
+        anchor = anchors[character]
+        slot = pick(free_two_by_first[anchor[0]], used) if anchor is not None else None
+        slot = slot or pick(free_two_global, used)
+        if slot is None:
+            raise ValueError(f"No two-key slot available for {character}")
+        encoding[character] = slot
+        used.add(slot)
 
-    print("\nSpot-check (zero-initial):")
-    for combo in ['aa', 'oo', 'ee', 'ai', 'ao', 'an', 'en', 'ah', 'yd', 'yk']:
-        char = output['lookup'].get(combo, '(empty)')
-        print(f"  {combo} → {char}")
+    free_three_by_ends: dict[tuple[str, str], list[Slot]] = {}
+    for first in LETTERS:
+        for third in LETTERS:
+            free_three_by_ends[(first, third)] = [
+                (first, control, third) for control in BIM_CONTROLS
+            ]
 
-    print("\nSpot-check (zh/sh/ch first-key):")
-    for char, exp in [('指', 'v'), ('之', 'v'), ('时', 'u'), ('事', 'u'), ('持', 'i')]:
-        code = output['encoding'].get(char, '?')
-        ok = '✓' if code and code[0] == exp else '✗'
-        print(f"  {char} → {code}  {ok}")
+    free_three_by_first = {
+        first: sorted(
+            [(first, control, third) for control in BIM_CONTROLS for third in LETTERS],
+            key=ergonomic_score,
+        )
+        for first in LETTERS
+    }
+    free_three_global = sorted(
+        [
+            (first, control, third)
+            for first in LETTERS
+            for control in BIM_CONTROLS
+            for third in LETTERS
+        ],
+        key=ergonomic_score,
+    )
 
-    print("\nSpot-check (来/两):")
-    for char, expected in [('来', 'ld'), ('两', 'll')]:
-        code = output['encoding'].get(char, '?')
-        ok = '✓' if code == expected else '✗'
-        print(f"  {char} → {code}  {ok}")
+    for character in characters[TWO_KEY_CAPACITY:]:
+        anchor = anchors[character]
+        slot = pick(free_three_by_ends[anchor], used) if anchor is not None else None
+        if slot is None and anchor is not None:
+            slot = pick(free_three_by_first[anchor[0]], used)
+        slot = slot or pick(free_three_global, used)
+        if slot is None:
+            raise ValueError(f"No three-key slot available for {character}")
+        encoding[character] = slot
+        used.add(slot)
+
+    return [(character, "".join(encoding[character])) for character in characters]
 
 
-if __name__ == '__main__':
-    main()
+def validate_entries(entries: list[Entry]) -> None:
+    if len(entries) != CHARACTER_COUNT:
+        raise ValueError(f"Expected {CHARACTER_COUNT} entries, got {len(entries)}")
+
+    characters = [character for character, _ in entries]
+    codes = [code for _, code in entries]
+    if len(set(characters)) != CHARACTER_COUNT or not all(map(is_single_han, characters)):
+        raise ValueError("Characters must be unique single Han characters")
+    if len(set(codes)) != CHARACTER_COUNT:
+        raise ValueError("Encoding codes must be unique")
+
+    def valid_code(code: str) -> bool:
+        return (
+            len(code) == 2 and all(key in LETTERS for key in code)
+        ) or (
+            len(code) == 3
+            and code[0] in LETTERS
+            and code[1] in BIM_CONTROLS
+            and code[2] in LETTERS
+        )
+
+    if not all(map(valid_code, codes)):
+        raise ValueError("Encoding contains a code outside the bim grammar")
+    if any(len(code) != 2 for code in codes[:TWO_KEY_CAPACITY]):
+        raise ValueError("Every character in the top 676 must use two keys")
+    if any(len(code) != 3 for code in codes[TWO_KEY_CAPACITY:]):
+        raise ValueError("Characters below the top 676 must use three keys")
+    if len(codes) != TOTAL_CAPACITY - RESERVED_CAPACITY:
+        raise ValueError(f"Expected {RESERVED_CAPACITY} reserved slots")
+
+    by_code = dict(zip(codes, characters, strict=True))
+    rank = {character: index for index, character in enumerate(characters)}
+    for syllable, (primary, alternate) in PAIRED_SYLLABLE_CODES.items():
+        primary_code = "".join(primary)
+        alternate_code = "".join(alternate)
+        primary_character = by_code.get(primary_code)
+        alternate_character = by_code.get(alternate_code)
+        if primary_character is None or alternate_character is None:
+            raise ValueError(f"Missing paired slots for {syllable}")
+        if lazy_pinyin(primary_character, style=Style.NORMAL)[0] != syllable:
+            raise ValueError(f"{primary_code} does not encode a {syllable} character")
+        if lazy_pinyin(alternate_character, style=Style.NORMAL)[0] != syllable:
+            raise ValueError(f"{alternate_code} does not encode a {syllable} character")
+        if rank[primary_character] >= rank[alternate_character]:
+            raise ValueError(f"{primary_code} must contain the higher-frequency character")
+
+
+def read_entries(path: Path) -> list[Entry]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, list):
+        raise ValueError("Canonical encoding resource must be an ordered JSON array")
+    return [(entry["character"], entry["code"]) for entry in payload]
+
+
+def write_entries(entries: list[Entry]) -> None:
+    lines = [
+        "  " + json.dumps(
+            {"character": character, "code": code},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        for character, code in entries
+    ]
+    OUTPUT_PATH.write_text("[\n" + ",\n".join(lines) + "\n]\n", encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-file", type=Path, help="Use the pinned CSV from a local file")
+    parser.add_argument("--check", action="store_true", help="Validate the canonical resource only")
+    args = parser.parse_args()
+
+    if args.check:
+        entries = read_entries(OUTPUT_PATH)
+        validate_entries(entries)
+        print(f"OK: {len(entries)} characters, {RESERVED_CAPACITY} slots reserved")
+        return
+
+    characters = load_frequency_list(args.source_file)
+    entries = generate_encoding_table(characters)
+    validate_entries(entries)
+    write_entries(entries)
+
+    print(f"Output: {OUTPUT_PATH}")
+    print(f"Characters: {len(entries)}")
+    print(f"Two-key entries: {TWO_KEY_CAPACITY}")
+    print(f"Three-key entries: {CHARACTER_COUNT - TWO_KEY_CAPACITY}")
+    print(f"Reserved slots: {RESERVED_CAPACITY}")
+    by_code = {code: character for character, code in entries}
+    for primary, alternate in PAIRED_SYLLABLE_CODES.values():
+        for code in ("".join(primary), "".join(alternate)):
+            print(f"  {code} -> {by_code[code]}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(1) from error

@@ -8,74 +8,29 @@
 
 /* Begin PBXBuildFile section */
 		A85994512F8989C300E36620 /* BimEngine in Frameworks */ = {isa = PBXBuildFile; productRef = A85994502F8989C300E36620 /* BimEngine */; };
-		B10000012F89900100E36620 /* bimExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B10000022F89900100E36620 /* bimExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		B10000032F89900100E36620 /* BimEngine in Frameworks */ = {isa = PBXBuildFile; productRef = A85994502F8989C300E36620 /* BimEngine */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		A85994322F8986F500E36620 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A859941C2F8986F300E36620 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A85994232F8986F300E36620;
-			remoteInfo = bim;
-		};
-		A859943C2F8986F500E36620 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A859941C2F8986F300E36620 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A85994232F8986F300E36620;
-			remoteInfo = bim;
-		};
-		B10000042F89900100E36620 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A859941C2F8986F300E36620 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = B10000112F89900100E36620;
-			remoteInfo = bimExtension;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		B10000052F89900100E36620 /* Embed App Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				B10000012F89900100E36620 /* bimExtension.appex in Embed App Extensions */,
-			);
-			name = "Embed App Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A85994242F8986F300E36620 /* bim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = bim.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A85994312F8986F500E36620 /* bimTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = bimTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A859943B2F8986F500E36620 /* bimUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = bimUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		B10000022F89900100E36620 /* bimExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = bimExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C10000012F89910000E36620 /* Exceptions for "bim" folder in "bim" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A85994232F8986F300E36620 /* bim */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A85994262F8986F300E36620 /* bim */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C10000012F89910000E36620 /* Exceptions for "bim" folder in "bim" target */,
+			);
 			path = bim;
-			sourceTree = "<group>";
-		};
-		A85994342F8986F500E36620 /* bimTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = bimTests;
-			sourceTree = "<group>";
-		};
-		A859943E2F8986F500E36620 /* bimUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = bimUITests;
-			sourceTree = "<group>";
-		};
-		B10000062F89900100E36620 /* bimExtension */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = bimExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -89,28 +44,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A859942E2F8986F500E36620 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A85994382F8986F500E36620 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B10000072F89900100E36620 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				B10000032F89900100E36620 /* BimEngine in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -118,10 +51,6 @@
 			isa = PBXGroup;
 			children = (
 				A85994262F8986F300E36620 /* bim */,
-				B10000062F89900100E36620 /* bimExtension */,
-				A85994342F8986F500E36620 /* bimTests */,
-				A859943E2F8986F500E36620 /* bimUITests */,
-				A859944F2F8989C300E36620 /* Frameworks */,
 				A85994252F8986F300E36620 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -130,18 +59,8 @@
 			isa = PBXGroup;
 			children = (
 				A85994242F8986F300E36620 /* bim.app */,
-				B10000022F89900100E36620 /* bimExtension.appex */,
-				A85994312F8986F500E36620 /* bimTests.xctest */,
-				A859943B2F8986F500E36620 /* bimUITests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		A859944F2F8989C300E36620 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -154,12 +73,10 @@
 				A85994202F8986F300E36620 /* Sources */,
 				A85994212F8986F300E36620 /* Frameworks */,
 				A85994222F8986F300E36620 /* Resources */,
-				B10000052F89900100E36620 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				B10000102F89900100E36620 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A85994262F8986F300E36620 /* bim */,
@@ -172,75 +89,6 @@
 			productReference = A85994242F8986F300E36620 /* bim.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A85994302F8986F500E36620 /* bimTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A85994482F8986F500E36620 /* Build configuration list for PBXNativeTarget "bimTests" */;
-			buildPhases = (
-				A859942D2F8986F500E36620 /* Sources */,
-				A859942E2F8986F500E36620 /* Frameworks */,
-				A859942F2F8986F500E36620 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				A85994332F8986F500E36620 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				A85994342F8986F500E36620 /* bimTests */,
-			);
-			name = bimTests;
-			packageProductDependencies = (
-			);
-			productName = bimTests;
-			productReference = A85994312F8986F500E36620 /* bimTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		A859943A2F8986F500E36620 /* bimUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A859944B2F8986F500E36620 /* Build configuration list for PBXNativeTarget "bimUITests" */;
-			buildPhases = (
-				A85994372F8986F500E36620 /* Sources */,
-				A85994382F8986F500E36620 /* Frameworks */,
-				A85994392F8986F500E36620 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				A859943D2F8986F500E36620 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				A859943E2F8986F500E36620 /* bimUITests */,
-			);
-			name = bimUITests;
-			packageProductDependencies = (
-			);
-			productName = bimUITests;
-			productReference = A859943B2F8986F500E36620 /* bimUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
-		B10000112F89900100E36620 /* bimExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = B10000142F89900100E36620 /* Build configuration list for PBXNativeTarget "bimExtension" */;
-			buildPhases = (
-				B10000082F89900100E36620 /* Sources */,
-				B10000072F89900100E36620 /* Frameworks */,
-				B10000092F89900100E36620 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				B10000062F89900100E36620 /* bimExtension */,
-			);
-			name = bimExtension;
-			packageProductDependencies = (
-				A85994502F8989C300E36620 /* BimEngine */,
-			);
-			productName = bimExtension;
-			productReference = B10000022F89900100E36620 /* bimExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -252,17 +100,6 @@
 				LastUpgradeCheck = 2640;
 				TargetAttributes = {
 					A85994232F8986F300E36620 = {
-						CreatedOnToolsVersion = 26.4;
-					};
-					A85994302F8986F500E36620 = {
-						CreatedOnToolsVersion = 26.4;
-						TestTargetID = A85994232F8986F300E36620;
-					};
-					A859943A2F8986F500E36620 = {
-						CreatedOnToolsVersion = 26.4;
-						TestTargetID = A85994232F8986F300E36620;
-					};
-					B10000112F89900100E36620 = {
 						CreatedOnToolsVersion = 26.4;
 					};
 				};
@@ -285,36 +122,12 @@
 			projectRoot = "";
 			targets = (
 				A85994232F8986F300E36620 /* bim */,
-				B10000112F89900100E36620 /* bimExtension */,
-				A85994302F8986F500E36620 /* bimTests */,
-				A859943A2F8986F500E36620 /* bimUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		A85994222F8986F300E36620 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A859942F2F8986F500E36620 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A85994392F8986F500E36620 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B10000092F89900100E36620 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -331,53 +144,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A859942D2F8986F500E36620 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A85994372F8986F500E36620 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B10000082F89900100E36620 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		A85994332F8986F500E36620 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = A85994232F8986F300E36620 /* bim */;
-			targetProxy = A85994322F8986F500E36620 /* PBXContainerItemProxy */;
-		};
-		A859943D2F8986F500E36620 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = A85994232F8986F300E36620 /* bim */;
-			targetProxy = A859943C2F8986F500E36620 /* PBXContainerItemProxy */;
-		};
-		B10000102F89900100E36620 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = B10000112F89900100E36620 /* bimExtension */;
-			targetProxy = B10000042F89900100E36620 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A85994432F8986F500E36620 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -427,7 +200,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.4;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -441,7 +214,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -485,7 +257,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.4;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
@@ -496,17 +268,14 @@
 		A85994462F8986F500E36620 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = RG4J7S2A32;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
-				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = bim/ContainerInfo.plist;
+				INFOPLIST_FILE = bim/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -514,7 +283,6 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.inputmethod.bim;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -527,17 +295,14 @@
 		A85994472F8986F500E36620 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = RG4J7S2A32;
 				ENABLE_APP_SANDBOX = NO;
-				ENABLE_HARDENED_RUNTIME = NO;
-				ENABLE_PREVIEWS = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = bim/ContainerInfo.plist;
+				INFOPLIST_FILE = bim/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -545,149 +310,10 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.inputmethod.bim;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
-		A85994492F8986F500E36620 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = RG4J7S2A32;
-				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.4;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.bimTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/bim.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/bim";
-			};
-			name = Debug;
-		};
-		A859944A2F8986F500E36620 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = RG4J7S2A32;
-				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.4;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.bimTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/bim.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/bim";
-			};
-			name = Release;
-		};
-		A859944C2F8986F500E36620 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = RG4J7S2A32;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.bimUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = bim;
-			};
-			name = Debug;
-		};
-		A859944D2F8986F500E36620 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = RG4J7S2A32;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.bimUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = bim;
-			};
-			name = Release;
-		};
-		B10000122F89900100E36620 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = RG4J7S2A32;
-				ENABLE_APP_SANDBOX = NO;
-				ENABLE_HARDENED_RUNTIME = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = bimExtension/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../../Frameworks",
-					"@executable_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 26.4;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.inputmethod.bim.extension;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-			};
-			name = Debug;
-		};
-		B10000132F89900100E36620 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = RG4J7S2A32;
-				ENABLE_APP_SANDBOX = NO;
-				ENABLE_HARDENED_RUNTIME = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = bimExtension/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../../Frameworks",
-					"@executable_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 26.4;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = me.dawnera.inputmethod.bim.extension;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -710,33 +336,6 @@
 			buildConfigurations = (
 				A85994462F8986F500E36620 /* Debug */,
 				A85994472F8986F500E36620 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		A85994482F8986F500E36620 /* Build configuration list for PBXNativeTarget "bimTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A85994492F8986F500E36620 /* Debug */,
-				A859944A2F8986F500E36620 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		A859944B2F8986F500E36620 /* Build configuration list for PBXNativeTarget "bimUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A859944C2F8986F500E36620 /* Debug */,
-				A859944D2F8986F500E36620 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		B10000142F89900100E36620 /* Build configuration list for PBXNativeTarget "bimExtension" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B10000122F89900100E36620 /* Debug */,
-				B10000132F89900100E36620 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

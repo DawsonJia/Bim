@@ -1,21 +1,51 @@
-import Cocoa
+import AppKit
 import InputMethodKit
 import OSLog
+import SwiftUI
 
-private let appLogger = Logger(subsystem: "me.dawnera.inputmethod.bim", category: "Container")
+private let appLogger = Logger(subsystem: "me.dawnera.inputmethod.bim", category: "Lifecycle")
 
+@main
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var server: IMKServer?
+    private var settingsWindowController: NSWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        guard let connectionName = Bundle.main.object(forInfoDictionaryKey: "InputMethodConnectionName") as? String else {
-            appLogger.error("missing InputMethodConnectionName")
-            BimLog.write("container missing InputMethodConnectionName")
+        guard
+            let connectionName = Bundle.main.object(forInfoDictionaryKey: "InputMethodConnectionName") as? String,
+            let bundleIdentifier = Bundle.main.bundleIdentifier
+        else {
+            appLogger.fault("Input method configuration is missing")
+            NSApp.terminate(nil)
             return
         }
 
-        server = IMKServer(name: connectionName, bundleIdentifier: Bundle.main.bundleIdentifier)
-        appLogger.info("container IMKServer started")
-        BimLog.write("container IMKServer started bundle=\(Bundle.main.bundleIdentifier ?? "nil") connection=\(connectionName)")
+        server = IMKServer(name: connectionName, bundleIdentifier: bundleIdentifier)
+        appLogger.info("Input method server started")
+
+        if !ContentView.isInstalled {
+            showSettings()
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showSettings()
+        return true
+    }
+
+    @objc func showSettings() {
+        if settingsWindowController == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: ContentView()))
+            window.title = "bim 设置"
+            window.styleMask = [.titled, .closable, .miniaturizable]
+            window.isReleasedWhenClosed = false
+            window.setContentSize(NSSize(width: 600, height: 640))
+            window.center()
+            settingsWindowController = NSWindowController(window: window)
+        }
+
+        NSApp.activate(ignoringOtherApps: true)
+        settingsWindowController?.showWindow(nil)
+        settingsWindowController?.window?.makeKeyAndOrderFront(nil)
     }
 }

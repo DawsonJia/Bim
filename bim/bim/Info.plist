@@ -8,6 +8,10 @@
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
     <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleDisplayName</key>
+    <string>bim</string>
+    <key>CFBundleIconFile</key>
+    <string>BimIcon.tiff</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -22,12 +26,12 @@
     <string>me.dawnera.inputmethod.bim</string>
     <key>InputMethodServerControllerClass</key>
     <string>BimInputController</string>
-    <key>InputMethodServerDelegateClass</key>
-    <string>BimInputController</string>
     <key>TISInputSourceID</key>
     <string>me.dawnera.inputmethod.bim</string>
     <key>TISIntendedLanguage</key>
     <string>zh-Hans</string>
+    <key>tsInputMethodIconFileKey</key>
+    <string>BimIcon.tiff</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSPrincipalClass</key>
@@ -42,16 +46,21 @@
                 <string>me.dawnera.inputmethod.bim.Chinese</string>
                 <key>TISIntendedLanguage</key>
                 <string>zh-Hans</string>
-                <key>TISInputSourceType</key>
-                <string>com.apple.inputmethod.nonRoman</string>
-                <key>TISIsAppleInternal</key>
-                <false/>
+                <key>TISIconLabels</key>
+                <dict>
+                    <key>Primary</key>
+                    <string>bim</string>
+                </dict>
                 <key>tsInputModeDefaultStateKey</key>
                 <true/>
                 <key>tsInputModeIsVisibleKey</key>
                 <true/>
-                <key>tsVisibleName</key>
-                <string>bim</string>
+                <key>tsInputModePrimaryInScriptKey</key>
+                <true/>
+                <key>tsInputModeScriptKey</key>
+                <string>smUnicodeScript</string>
+                <key>tsInputModeMenuIconFileKey</key>
+                <string>BimIcon.tiff</string>
             </dict>
         </dict>
         <key>tsVisibleInputModeOrderedArrayKey</key>

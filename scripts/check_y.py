@@ -1,16 +1,23 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pypinyin"]
+# dependencies = ["pypinyin==0.55.0"]
 # ///
-import json
-from pypinyin import lazy_pinyin, Style
 
-data = json.load(open('encoding_table.json'))
-enc = data['encoding']
-chars = list(enc.keys())
-y_chars = [c for c in chars if lazy_pinyin(c, style=Style.NORMAL)[0].startswith('y')]
-overflow = y_chars[156:]
-print(f'y-initial total: {len(y_chars)}, overflow: {len(overflow)}')
-print('溢出的字:')
-for c in overflow:
-    print(f'  {c}({lazy_pinyin(c)[0]}) -> {enc[c]}')
+import json
+from pathlib import Path
+
+from pypinyin import Style, lazy_pinyin
+
+RESOURCE = Path(__file__).resolve().parents[1] / "bim-core/Sources/BimEngine/encoding_table.json"
+entries = json.loads(RESOURCE.read_text(encoding="utf-8"))
+y_entries = [
+    entry
+    for entry in entries
+    if lazy_pinyin(entry["character"], style=Style.NORMAL)[0].startswith("y")
+]
+overflow = [entry for entry in y_entries if not entry["code"].startswith("y")]
+
+print(f"y-initial total: {len(y_entries)}, semantic overflow: {len(overflow)}")
+for entry in overflow:
+    character = entry["character"]
+    print(f"  {character}({lazy_pinyin(character)[0]}) -> {entry['code']}")
