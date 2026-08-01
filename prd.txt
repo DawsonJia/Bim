@@ -93,9 +93,35 @@ xu -> 许, xv -> 需
 - 系统候选窗显示真实字母 selection key, 点击候选等价于输入该下一键.
 - 候选提示用于学习编码, 不引入一对多选择语义.
 
+## 下一字联想
+
+下一字联想是编码学习提示, 不是新的输入路径:
+
+- 每次确定汉字提交后, 在光标旁短暂显示最多 5 个 `下一字 + 完整 bim 编码`.
+- 提示窗不激活, 忽略鼠标, 没有 selection key, 不能直接提交字符.
+- 用户开始输入下一编码时, 联想窗立即隐藏, 组合态继续使用现有 next-key candidate grid.
+- 联想不改变 `code -> character` 唯一映射, 也不对确定编码做动态排序.
+
+冷启动使用单一 bundled `prediction_priors.json`. 它从固定 revision 的 Rime Essay 生成, 只包含 1 到 2 字上下文及后继权重. 运行时不引入大模型或网络服务.
+
+本地个性化默认开启. `PersonalLanguageModel` 在冷启动 prior 上叠加用户自己的稀疏统计:
+
+- 只保存 `1/2 字上下文 -> 下一字权重`, 不保存完整句子.
+- 个人证据随样本增加逐步压过 prior, 不设置训练完成后的特殊切换状态.
+- 同一上下文的旧权重指数衰减, 新习惯可以替代旧习惯.
+- context 使用 LRU 上限, 每个 context 的 successor 也有固定上限.
+- 最近 32 个已提交汉字先留在可修正区. 普通 Backspace 撤销其中的字符后不学习; 边界事件才把最终文本汇总进模型.
+- 程序化编辑或鼠标操作造成未知 context mismatch 时, 丢弃 pending text, 不把可能已撤销的文本写入长期模型.
+- TODO: 客户端没有可靠编辑通知, 目前无法撤回超过 32 字修正窗口且已经聚合的旧转移.
+
+个人模型写入 `~/Library/Application Support/me.dawnera.inputmethod.bim/personal-language-model.json`. 设置页使用一个默认开启的开关同时控制联想和学习, 并提供独立清除操作. 关闭时保留已有数据, 清除只删除个人 overlay, 不删除 bundled prior.
+
+被动联想窗必须是 controller-owned 的 custom nonactivating `NSPanel`. `IMKCandidates` 没有公开的只读模式, 只用于现有可交互的组合态 next-key grid. 多个 input session 只共享不持有 client 的个人模型, panel, timer 和 client identity 都属于各自 controller.
+
 ## 设计边界
 
 - 当前 runtime 只支持 macOS standalone InputMethodKit app.
 - 不使用 app extension, 不包含 `.appex`.
-- 当前只做单字确定编码, 不做预测和动态候选排序.
+- 当前只做单字确定编码和被动下一字联想, 不做自动上屏, 词组编码或整句生成.
 - TODO: 通过真实日常输入人工审查高频前 200 字. 任何调整都应以确定性 swap 完成, 保持编码唯一和容量不变.
+- TODO: 在真实垂直文本客户端验证 custom hint panel placement.
