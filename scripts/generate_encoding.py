@@ -5,9 +5,10 @@
 """Generate the single canonical bim encoding resource.
 
 The source CSV and pypinyin version are pinned so that a released encoding does
-not move when an upstream branch or dependency changes. The first 676 cleaned
-characters receive every two-key slot. The remaining characters use three-key
-slots, preserving 556 slots for future phrases or extensions.
+not move when an upstream branch or dependency changes. Every valid Xiaohe
+anchor first receives a matching character. Remaining two-key slots go to the
+highest-frequency characters, and all other characters use three-key slots.
+This preserves 556 slots for future phrases or extensions.
 """
 
 import argparse
@@ -172,10 +173,9 @@ def pick(slots: list[Slot], used: set[Slot]) -> Slot | None:
     return None
 
 
-def generate_encoding_table(characters: list[str]) -> list[Entry]:
-    if len(characters) != CHARACTER_COUNT:
-        raise ValueError(f"Expected exactly {CHARACTER_COUNT} characters, got {len(characters)}")
-
+def pronunciation_maps(
+    characters: list[str],
+) -> tuple[dict[str, str], dict[str, tuple[str, str] | None]]:
     syllables: dict[str, str] = {}
     anchors: dict[str, tuple[str, str] | None] = {}
     for character in characters:
@@ -183,26 +183,49 @@ def generate_encoding_table(characters: list[str]) -> list[Entry]:
         syllable = pinyin[0].lower() if pinyin else ""
         syllables[character] = syllable
         anchors[character] = pinyin_to_xiaohe(syllable)
+    return syllables, anchors
 
+
+def semantic_two_key_assignments(
+    characters: list[str],
+    syllables: dict[str, str],
+    anchors: dict[str, tuple[str, str] | None],
+) -> dict[str, Slot]:
+    """Choose one frequency-first representative for every semantic slot."""
     encoding: dict[str, Slot] = {}
     used: set[Slot] = set()
-    two_key_characters = characters[:TWO_KEY_CAPACITY]
 
-    # Reserve both semantic forms before general Xiaohe anchors claim the slots.
+    # The alternate u-umlaut forms need two distinct representatives.
     for syllable, codes in PAIRED_SYLLABLE_CODES.items():
-        matches = [character for character in two_key_characters if syllables[character] == syllable]
+        if codes[0] != pinyin_to_xiaohe(syllable):
+            raise ValueError(f"Primary paired slot does not match {syllable}")
+        if len(set(codes)) != len(codes) or any(code in used for code in codes):
+            raise ValueError(f"Paired slots collide for {syllable}")
+        matches = [character for character in characters if syllables[character] == syllable]
         if len(matches) < len(codes):
-            raise ValueError(f"Not enough high-frequency {syllable} characters for paired slots")
+            raise ValueError(f"Not enough {syllable} characters for paired slots")
         for character, code in zip(matches[:len(codes)], codes, strict=True):
             encoding[character] = code
             used.add(code)
 
-    # Keep the highest-frequency character for every remaining Xiaohe anchor.
-    for character in two_key_characters:
+    for character in characters:
         anchor = anchors[character]
         if character not in encoding and anchor is not None and anchor not in used:
             encoding[character] = anchor
             used.add(anchor)
+
+    return encoding
+
+
+def generate_encoding_table(characters: list[str]) -> list[Entry]:
+    if len(characters) != CHARACTER_COUNT:
+        raise ValueError(f"Expected exactly {CHARACTER_COUNT} characters, got {len(characters)}")
+
+    syllables, anchors = pronunciation_maps(characters)
+    encoding = semantic_two_key_assignments(characters, syllables, anchors)
+    if len(encoding) > TWO_KEY_CAPACITY:
+        raise ValueError("Semantic anchors exceed two-key capacity")
+    used = set(encoding.values())
 
     free_two_by_first = {
         first: sorted(
@@ -216,7 +239,9 @@ def generate_encoding_table(characters: list[str]) -> list[Entry]:
         key=ergonomic_score,
     )
 
-    for character in two_key_characters:
+    for character in characters:
+        if len(encoding) == TWO_KEY_CAPACITY:
+            break
         if character in encoding:
             continue
         anchor = anchors[character]
@@ -251,7 +276,9 @@ def generate_encoding_table(characters: list[str]) -> list[Entry]:
         key=ergonomic_score,
     )
 
-    for character in characters[TWO_KEY_CAPACITY:]:
+    for character in characters:
+        if character in encoding:
+            continue
         anchor = anchors[character]
         slot = pick(free_three_by_ends[anchor], used) if anchor is not None else None
         if slot is None and anchor is not None:
@@ -288,28 +315,15 @@ def validate_entries(entries: list[Entry]) -> None:
 
     if not all(map(valid_code, codes)):
         raise ValueError("Encoding contains a code outside the bim grammar")
-    if any(len(code) != 2 for code in codes[:TWO_KEY_CAPACITY]):
-        raise ValueError("Every character in the top 676 must use two keys")
-    if any(len(code) != 3 for code in codes[TWO_KEY_CAPACITY:]):
-        raise ValueError("Characters below the top 676 must use three keys")
+    if sum(len(code) == 2 for code in codes) != TWO_KEY_CAPACITY:
+        raise ValueError(f"Expected exactly {TWO_KEY_CAPACITY} two-key entries")
+    if sum(len(code) == 3 for code in codes) != CHARACTER_COUNT - TWO_KEY_CAPACITY:
+        raise ValueError(f"Expected exactly {CHARACTER_COUNT - TWO_KEY_CAPACITY} three-key entries")
     if len(codes) != TOTAL_CAPACITY - RESERVED_CAPACITY:
         raise ValueError(f"Expected {RESERVED_CAPACITY} reserved slots")
 
-    by_code = dict(zip(codes, characters, strict=True))
-    rank = {character: index for index, character in enumerate(characters)}
-    for syllable, (primary, alternate) in PAIRED_SYLLABLE_CODES.items():
-        primary_code = "".join(primary)
-        alternate_code = "".join(alternate)
-        primary_character = by_code.get(primary_code)
-        alternate_character = by_code.get(alternate_code)
-        if primary_character is None or alternate_character is None:
-            raise ValueError(f"Missing paired slots for {syllable}")
-        if lazy_pinyin(primary_character, style=Style.NORMAL)[0] != syllable:
-            raise ValueError(f"{primary_code} does not encode a {syllable} character")
-        if lazy_pinyin(alternate_character, style=Style.NORMAL)[0] != syllable:
-            raise ValueError(f"{alternate_code} does not encode a {syllable} character")
-        if rank[primary_character] >= rank[alternate_character]:
-            raise ValueError(f"{primary_code} must contain the higher-frequency character")
+    if entries != generate_encoding_table(characters):
+        raise ValueError("Encoding does not match the deterministic allocation")
 
 
 def read_entries(path: Path) -> list[Entry]:

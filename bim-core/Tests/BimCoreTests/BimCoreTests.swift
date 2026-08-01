@@ -19,14 +19,19 @@ func encodingResourceInvariants() {
     #expect(codes.allSatisfy(isValidCode))
     #expect(twoKeyCount == 676)
     #expect(threeKeyCount == 2824)
-    #expect(codes.prefix(676).allSatisfy { $0.count == 2 })
-    #expect(codes.dropFirst(676).allSatisfy { $0.count == 3 })
     #expect(totalCapacity - entries.count == 556)
 
     for entry in entries {
         #expect(productionTable.encoding[entry.character] == entry.code)
         #expect(productionTable.lookup[entry.code] == entry.character)
     }
+}
+
+@Test("A valid semantic anchor cannot be reused for an unrelated character")
+func semanticAnchorIsReserved() {
+    #expect(productionTable.lookup["ha"] == "哈")
+    #expect(productionTable.lookup["he"] == "和")
+    #expect(productionTable.encoding["合"] == "hi")
 }
 
 @Test("The resource stays in source frequency order")
