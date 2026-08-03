@@ -68,11 +68,32 @@ xcodebuild \
 
 ## 本地安装
 
-1. 如果曾安装旧的 prototype, 先在 Finder 中把旧 `bim.app` 移到废纸篓. 不要把新 bundle 合并覆盖到旧 bundle, 否则已删除的 `.appex` 可能残留.
-2. 将新构建的 `bim.app` 放入 `~/Library/Input Methods/`.
-3. 退出登录并重新登录 macOS.
-4. 打开 `系统设置 > 键盘 > 文本输入 > 编辑`, 在简体中文下添加 bim.
-5. 从菜单栏切换到 bim. 输入法菜单中的 `bim 设置...` 可以再次打开使用说明.
+1. 先切换到 ABC. 如果已经启用了旧 bim, 在 `系统设置 > 键盘 > 文本输入 > 编辑` 中将它移除.
+2. 在 Finder 中把 `~/Library/Input Methods/bim.app` 移到废纸篓. 不要把新 bundle 合并覆盖到旧 bundle, 否则旧资源或 `.appex` 可能残留.
+3. 将新构建的完整 `bim.app` 放入 `~/Library/Input Methods/`.
+4. 退出登录并重新登录 macOS. 这一步会终止仍在运行旧二进制的 bim 进程, 并让 Text Input Sources 重新读取 bundle 元数据.
+5. 打开 `系统设置 > 键盘 > 文本输入 > 编辑`, 在简体中文下添加 bim.
+6. 从菜单栏切换到 bim, 在 TextEdit 中输入 `ha`. 首键 `h` 应出现下一键提示, 完成后应得到 `哈`. 输入法菜单中的 `bim 设置...` 可以再次打开使用说明.
+
+若系统中能看到 bim, 但切换后没有任何输入, 先检查 server 和输入会话是否真的启动:
+
+```sh
+/usr/bin/log show --last 5m --style compact \
+  --predicate 'subsystem == "me.dawnera.inputmethod.bim" OR (process == "imklaunchagent" AND subsystem == "com.apple.inputmethodkit")'
+```
+
+正常启动后应看到 `Input method server started`. 切换到 bim 并聚焦文本框后, 还应看到 `Input session activated`. 也可以直接检查 IMK connection:
+
+```sh
+osascript -l JavaScript -e '
+ObjC.import("Foundation")
+const server = $.NSPortNameServer.systemDefaultPortNameServer
+const port = server.portForName("me.dawnera.inputmethod.bim_Connection")
+console.log(ObjC.unwrap(port) === undefined ? "missing" : "registered")
+'
+```
+
+结果应为 `registered`. 若仍为 `missing`, 最常见原因是旧 app 或旧进程仍在使用中; 重新确认安装路径后退出登录并重新登录.
 
 正式分发应把 app 安装到 `/Library/Input Methods/`, 使用 Developer ID 签名的 `.pkg`, 并完成 notarization. macOS 不支持把第三方输入法作为 app extension 或通过 Mac App Store 分发. 参见 [Apple QA1810](https://developer.apple.com/library/archive/qa/qa1810/_index.html) 和 [Apple DTS 说明](https://developer.apple.com/forums/thread/134115).
 
@@ -132,3 +153,4 @@ uv run scripts/generate_prediction_priors.py
 - 词组编码和 `[` 生僻字 escape layer 尚未实现. 现有 556 个空槽位为未来扩展保留.
 - TODO: 在真实日常输入中人工评估高频前 200 字, 再以显式版本迁移方式调整不顺手的稳定映射.
 - TODO: 安装后在支持垂直文本的真实客户端验证联想窗位置, 并验证超过 32 字后回删的长期统计行为.
+- TODO: 添加覆盖 `TIS -> IMKServer -> BimInputController -> NSTextView` 的 macOS integration smoke, 避免 engine tests 通过但系统输入链路未启动.

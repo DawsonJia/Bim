@@ -42,10 +42,10 @@ struct ContentView: View {
                 Text("安装并启用")
                     .font(.title2.bold())
 
-                setupStep(1, "将 bim.app 放入 ~/Library/Input Methods/ 文件夹.")
+                setupStep(1, "先移除旧输入源和旧 bim.app, 再将新版放入 ~/Library/Input Methods/. 不要合并覆盖 bundle.")
                 setupStep(2, "退出登录并重新登录 macOS, 让系统发现新的输入法.")
                 setupStep(3, "打开 系统设置 > 键盘 > 文本输入 > 编辑, 添加简体中文下的 bim.")
-                setupStep(4, "从菜单栏的输入法菜单切换到 bim, 然后即可开始输入.")
+                setupStep(4, "切换到 bim, 在 TextEdit 输入 ha, 应得到 哈.")
             }
 
             VStack(alignment: .leading, spacing: 14) {
@@ -56,7 +56,7 @@ struct ContentView: View {
                 setupStep(2, "按提示的第二个字母直接出字, 不需要空格确认.")
                 setupStep(3, "扩展字符使用 字母 + 空格或 , . ; ' + 字母 的三键编码.")
 
-                Text("例如: de -> 的, ju -> 具, jv -> 据. 空闲状态下的控制符会原样输出.")
+                Text("例如: ha -> 哈, de -> 的, ju -> 具, jv -> 据. 空闲状态下的控制符会原样输出.")
                     .font(.callout.monospaced())
                     .foregroundStyle(.secondary)
             }
