@@ -9,8 +9,8 @@ private let predictionProductionTable = EncodingTable.load()
 func predictionPriorResourceInvariants() {
     let contexts = productionPrior.contexts
 
-    #expect(contexts.count == 25_533)
-    #expect(contexts.values.reduce(0) { $0 + $1.count } == 387_989)
+    #expect(contexts.count == 26_206)
+    #expect(contexts.values.reduce(0) { $0 + $1.count } == 396_019)
     #expect(contexts.keys.allSatisfy { (1...2).contains($0.count) })
     #expect(contexts.values.allSatisfy { !$0.isEmpty })
     #expect(contexts.values.flatMap { $0 }.allSatisfy {
@@ -69,7 +69,7 @@ func predictionPriorResourceInvariants() {
     )
     #expect(contextualHints.count == 10)
     #expect(contextualHints.prefix(4).map { "\($0.code) \($0.character)" } == [
-        "ak 知", "ai 爱", "az 连", "aa 啊",
+        "aj 知", "ai 爱", "au 打", "av 该",
     ])
 
     let fallbackHints = PersonalLanguageModel().predictions(
@@ -80,7 +80,7 @@ func predictionPriorResourceInvariants() {
         limit: 5
     )
     #expect(fallbackHints.map { "\($0.code) \($0.character)" } == [
-        "ad 力", "af 量", "ag 利", "aj 政", "ak 知",
+        "ad 里", "af 利", "an 安", "ag 两", "aj 知",
     ])
     #expect(PersonalLanguageModel().predictions(
         after: "龘",

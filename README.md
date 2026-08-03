@@ -2,7 +2,7 @@
 
 bim 是一个面向 macOS 的确定型中文输入法. 每个字符都有唯一编码, 输入 2 个或 3 个键后直接出字, 不需要从同音候选中选择.
 
-当前版本是一个 standalone InputMethodKit app, 支持 macOS 13 及以上系统. 它覆盖 3500 个常用汉字, 提供下一键提示和本地个性化联想, 并包含一个可独立测试的 Swift engine 和终端原型.
+当前版本是一个 standalone InputMethodKit app, 支持 macOS 13 及以上系统. 它覆盖 4056 个常用汉字, 提供下一键提示和本地个性化联想, 并包含一个可独立测试的 Swift engine 和终端原型.
 
 ## 输入方法
 
@@ -19,8 +19,8 @@ de -> 的
 ha -> 哈
 he -> 和
 hi -> 合
-ju -> 具
-jv -> 据
+ju -> 据
+jv -> 具
 qu -> 去
 qv -> 区
 ```
@@ -123,25 +123,30 @@ console.log(ObjC.unwrap(port) === undefined ? "missing" : "registered")
 
 唯一权威数据是 [encoding_table.json](bim-core/Sources/BimEngine/encoding_table.json). 它是按字符频率排序的 JSON array. `encoding`, `lookup` 和候选索引都由 engine 在加载时派生, 仓库中没有第二份 lookup 真源.
 
-生成器固定了上游 commit, CSV SHA-256 和 `pypinyin==0.55.0`:
+频率源是北京大学中国语言学研究中心 CCL 语料库在 2026-07-24 发布的[现代汉语字频统计](https://corpus.pku.edu.cn/statistics/ccl_corpus_statistics.html). 当前快照统计了 10,968,083,572 个汉字, [CSV](https://corpus.pku.edu.cn/statistics/xiandai_char_freq/xiandai_chinese.csv) 的 SHA-256 和 `pypinyin==0.55.0` 都由生成器固定:
 
 ```sh
 uv run scripts/generate_encoding.py --check
 uv run scripts/generate_encoding.py
 ```
 
+生成器会从 CCL 下载快照并校验 SHA-256; 已有相同文件时也可以用 `--source-file PATH` 离线生成. 它严格验证 `Character,Count` schema, 唯一单 Han 字符, 正整数降序计数和末尾合计, 再按源顺序截取前 4056 字. CCL 的[使用说明](https://cclcorpus.pku.edu.cn/CCLCorpus_Introduction.html)限定纯学术, 非营利用途, 当前数据只用于开发验证; 商业分发前必须取得授权或更换频率源.
+
+使用本快照时按 CCL 要求引用:
+
+- 詹卫东, 郭锐, 常宝宝, 谌贻荣, 陈龙. 2019. [北京大学 CCL 语料库的研制](https://ccl.pku.edu.cn/doubtfire/papers/2019_Intro_CCL_Corpus_ZhanWeidong.pdf). `语料库语言学`, 6(1), 71-86.
+- 詹卫东, 郭锐, 谌贻荣. 2003. 北京大学中国语言学研究中心 CCL 语料库. [https://corpus.pku.edu.cn](https://corpus.pku.edu.cn).
+
 生成结果包含:
 
-- 3500 个唯一 Han 字符.
+- 4056 个唯一 Han 字符.
 - 676 个 2 键编码.
-- 2824 个 3 键编码.
-- 556 个保留槽位.
+- 3380 个 3 键编码.
+- 0 个保留槽位.
 
-双键层先让 396 个自然小鹤锚点由对应读音的最高频字符占用, 再让 `jv/qv/xv` 3 个配对槽使用同音次高频字符. 其余 277 个槽位分配给尚未入选的高频字符. 因此 `ha` 固定表示 `哈`, 不会被其他读音的高频字占用.
+双键层先让 397 个自然小鹤锚点由对应读音的最高频字符占用, 再让 `jv/qv/xv` 3 个配对槽使用同音次高频字符. 其余 276 个槽位分配给尚未入选的高频字符. 因此 `ha` 固定表示 `哈`, 不会被其他读音的高频字占用.
 
-全局锚点规则替换了早期开发版的 `频率前 676 字全部双键` 规则. 这是一次显式的不兼容编码迁移, 与上一版表相比有 2524 个字符的编码发生变化. 个人联想模型按字符而不是编码保存统计, 因此已有本地学习数据仍然有效.
-
-控制符优先级从 `space`, `,`, `.`, `;`, `'` 调整为 `;`, `space`, `'`, `,`, `.`. 该迁移只替换了 2824 个 3 键编码的中间控制符, 首键, 尾键和全部 2 键编码保持不变. 对应替换关系为 `space -> ;`, `, -> space`, `. -> '`, `; -> ,`, `' -> .`.
+本次开发版直接从旧版 3500 字编码迁移到 CCL 前 4056 字, 填满 `26 x 26 x 6` 的整个空间. 新表保留了旧表中的 3414 字, 新增 642 字并移除 86 字; 共同字符中有 2530 字改码. `詹`在 CCL 中排名第 2595, 计数 174,378, 现编码为 `v␠n`. 个人联想模型按字符而不是编码保存统计, 但已经移除字符的历史统计不会再参与提示.
 
 已经发布的字符编码属于用户记忆的一部分. 更新频率源或分配规则时, 必须把编码迁移视为显式的产品变更, 不能在普通构建中漂移.
 
@@ -152,7 +157,7 @@ uv run scripts/generate_prediction_priors.py --check
 uv run scripts/generate_prediction_priors.py
 ```
 
-生成资源包含 25,533 个稀疏上下文和 387,989 个候选权重. Rime Essay 使用 LGPL-3.0, 许可证副本随 engine resource 一起分发.
+生成资源包含 26,206 个稀疏上下文和 396,019 个候选权重. Rime Essay 使用 LGPL-3.0, 许可证副本随 engine resource 一起分发.
 
 ## 隐私
 
@@ -160,7 +165,7 @@ uv run scripts/generate_prediction_priors.py
 
 输入法没有运行时网络请求, 不上传输入或个人模型. OSLog 仅记录不含字符, 编码或输入内容的生命周期和持久化错误. 设置页可以停止联想和学习, 或永久清除本地个人模型.
 
-开发时运行生成器会下载固定版本的公开编码频率表或 Rime Essay 数据, 这与输入法运行时完全分离.
+开发时运行生成器会下载并校验固定的 CCL 字频快照或 Rime Essay 数据, 这与输入法运行时完全分离.
 
 ## 项目结构
 
@@ -174,7 +179,8 @@ uv run scripts/generate_prediction_priors.py
 
 - 当前只支持 macOS, 不包含 iOS keyboard extension.
 - 提示只用于学习确定编码, 不自动提交字符, 不提供大模型生成或整句续写.
-- 词组编码和 `[` 生僻字 escape layer 尚未实现. 现有 556 个空槽位为未来扩展保留.
+- 词组编码和 `[` 生僻字 escape layer 尚未实现. 当前 4056 个单字已经占满现有编码空间, 新层必须使用独立前缀或扩展语法.
+- TODO: 正式发布前决定是否用 `通用规范汉字表` 过滤 CCL 原始排名. 当前按本次开发要求直接使用源表前 4056 字, 因而包含少量繁体字.
 - TODO: 在真实日常输入中人工评估高频前 200 字, 再以显式版本迁移方式调整不顺手的稳定映射.
 - TODO: 安装后在支持垂直文本的真实客户端验证提示条位置, 并验证超过 32 字后回删的长期统计行为.
 - TODO: 添加覆盖 `TIS -> IMKServer -> BimInputController -> NSTextView` 的 macOS integration smoke, 避免 engine tests 通过但系统输入链路未启动.

@@ -4,11 +4,11 @@
 # ///
 """Generate the single canonical bim encoding resource.
 
-The source CSV and pypinyin version are pinned so that a released encoding does
-not move when an upstream branch or dependency changes. Every valid Xiaohe
-anchor first receives a matching character. Remaining two-key slots go to the
-highest-frequency characters, and all other characters use three-key slots.
-This preserves 556 slots for future phrases or extensions.
+The CCL frequency snapshot and pypinyin version are pinned so that a released
+encoding does not move when an upstream file or dependency changes. Every valid
+Xiaohe anchor first receives a matching character. Remaining two-key slots go
+to the highest-frequency characters, and all other characters use three-key
+slots, filling the complete 4056-code space.
 """
 
 import argparse
@@ -25,21 +25,20 @@ from pypinyin import Style, lazy_pinyin
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = REPOSITORY_ROOT / "bim-core/Sources/BimEngine/encoding_table.json"
 
-SOURCE_REVISION = "8e72f289e9d2df48e59e90a1be627b485f864bf8"
-SOURCE_URL = (
-    "https://raw.githubusercontent.com/argb/hanzi-data/"
-    f"{SOURCE_REVISION}/"
-    "%E7%8E%B0%E4%BB%A3%E6%B1%89%E8%AF%AD%E6%B1%89%E5%AD%97%E9%A2%91%E7%8E%87%E8%A1%A8.csv"
-)
-SOURCE_SHA256 = "e61420b909b7b39876e5ff0840513184debbbab44c7f2bbfcf0f839ca79c1f83"
+SOURCE_SNAPSHOT = "2026-07-24"
+SOURCE_URL = "https://corpus.pku.edu.cn/statistics/xiandai_char_freq/xiandai_chinese.csv"
+SOURCE_SHA256 = "5323454f1af944a0a8ccd4a568de2beb873da053c354364167e9700e3f05aeaf"
+
+# TODO: Obtain commercial product-use authorization or replace the CCL source
+# before distributing a commercial build.
+# TODO: Decide whether the release table should filter the raw CCL ranking
+# through the Table of General Standard Chinese Characters before assigning codes.
 
 LETTERS = tuple("abcdefghijklmnopqrstuvwxyz")
 CONTROL_PRIORITY = (";", " ", "'", ",", ".")
-CHARACTER_COUNT = 3500
 TWO_KEY_CAPACITY = len(LETTERS) ** 2
 THREE_KEY_CAPACITY = len(LETTERS) ** 2 * len(CONTROL_PRIORITY)
 TOTAL_CAPACITY = TWO_KEY_CAPACITY + THREE_KEY_CAPACITY
-RESERVED_CAPACITY = TOTAL_CAPACITY - CHARACTER_COUNT
 
 KEY_ROW = {
     "a": 1, "s": 1, "d": 1, "f": 1, "g": 1,
@@ -134,7 +133,7 @@ def source_bytes(source_file: Path | None) -> bytes:
     if source_file is not None:
         data = source_file.read_bytes()
     else:
-        print(f"Downloading pinned frequency source at {SOURCE_REVISION}...")
+        print(f"Downloading pinned CCL frequency snapshot from {SOURCE_SNAPSHOT}...")
         with urllib.request.urlopen(SOURCE_URL, timeout=30) as response:
             data = response.read()
 
@@ -144,25 +143,55 @@ def source_bytes(source_file: Path | None) -> bytes:
     return data
 
 
-def clean_frequency_list(data: bytes) -> list[str]:
+def parse_frequency_list(data: bytes) -> list[str]:
     rows = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+    if rows.fieldnames != ["Character", "Count"]:
+        raise ValueError(f"Unexpected frequency source columns: {rows.fieldnames}")
+
+    source_rows = list(rows)
+    if not source_rows or (source_rows[-1].get("Character") or "").strip() != "合计":
+        raise ValueError("Frequency source is missing its final total row")
+
+    try:
+        expected_total = int((source_rows[-1].get("Count") or "").strip())
+    except ValueError as error:
+        raise ValueError("Frequency source has an invalid total count") from error
+
     characters: list[str] = []
+    counts: list[int] = []
     seen: set[str] = set()
-    for row in rows:
-        character = (row.get("汉字") or "").strip()
-        if not is_single_han(character) or character in seen:
-            continue
+    for line_number, row in enumerate(source_rows[:-1], start=2):
+        character = (row.get("Character") or "").strip()
+        if not is_single_han(character):
+            raise ValueError(f"Invalid Han character at source line {line_number}")
+        if character in seen:
+            raise ValueError(f"Duplicate character at source line {line_number}: {character}")
+        try:
+            count = int((row.get("Count") or "").strip())
+        except ValueError as error:
+            raise ValueError(f"Invalid count at source line {line_number}") from error
+        if count <= 0:
+            raise ValueError(f"Non-positive count at source line {line_number}")
+        if counts and count > counts[-1]:
+            raise ValueError(f"Frequency source is not descending at line {line_number}")
+
         seen.add(character)
         characters.append(character)
+        counts.append(count)
+
+    if sum(counts) != expected_total:
+        raise ValueError(
+            f"Frequency total mismatch: expected {expected_total}, got {sum(counts)}"
+        )
     return characters
 
 
 def load_frequency_list(source_file: Path | None = None) -> list[str]:
-    characters = clean_frequency_list(source_bytes(source_file))
-    if len(characters) < CHARACTER_COUNT:
+    characters = parse_frequency_list(source_bytes(source_file))
+    if len(characters) < TOTAL_CAPACITY:
         raise ValueError(f"Frequency source contains only {len(characters)} valid unique Han characters")
     print(f"Loaded {len(characters)} valid unique Han characters")
-    return characters[:CHARACTER_COUNT]
+    return characters[:TOTAL_CAPACITY]
 
 
 def pick(slots: list[Slot], used: set[Slot]) -> Slot | None:
@@ -218,8 +247,8 @@ def semantic_two_key_assignments(
 
 
 def generate_encoding_table(characters: list[str]) -> list[Entry]:
-    if len(characters) != CHARACTER_COUNT:
-        raise ValueError(f"Expected exactly {CHARACTER_COUNT} characters, got {len(characters)}")
+    if len(characters) != TOTAL_CAPACITY:
+        raise ValueError(f"Expected exactly {TOTAL_CAPACITY} characters, got {len(characters)}")
 
     syllables, anchors = pronunciation_maps(characters)
     encoding = semantic_two_key_assignments(characters, syllables, anchors)
@@ -297,14 +326,14 @@ def generate_encoding_table(characters: list[str]) -> list[Entry]:
 
 
 def validate_entries(entries: list[Entry]) -> None:
-    if len(entries) != CHARACTER_COUNT:
-        raise ValueError(f"Expected {CHARACTER_COUNT} entries, got {len(entries)}")
+    if len(entries) != TOTAL_CAPACITY:
+        raise ValueError(f"Expected {TOTAL_CAPACITY} entries, got {len(entries)}")
 
     characters = [character for character, _ in entries]
     codes = [code for _, code in entries]
-    if len(set(characters)) != CHARACTER_COUNT or not all(map(is_single_han, characters)):
+    if len(set(characters)) != TOTAL_CAPACITY or not all(map(is_single_han, characters)):
         raise ValueError("Characters must be unique single Han characters")
-    if len(set(codes)) != CHARACTER_COUNT:
+    if len(set(codes)) != TOTAL_CAPACITY:
         raise ValueError("Encoding codes must be unique")
 
     def valid_code(code: str) -> bool:
@@ -321,10 +350,8 @@ def validate_entries(entries: list[Entry]) -> None:
         raise ValueError("Encoding contains a code outside the bim grammar")
     if sum(len(code) == 2 for code in codes) != TWO_KEY_CAPACITY:
         raise ValueError(f"Expected exactly {TWO_KEY_CAPACITY} two-key entries")
-    if sum(len(code) == 3 for code in codes) != CHARACTER_COUNT - TWO_KEY_CAPACITY:
-        raise ValueError(f"Expected exactly {CHARACTER_COUNT - TWO_KEY_CAPACITY} three-key entries")
-    if len(codes) != TOTAL_CAPACITY - RESERVED_CAPACITY:
-        raise ValueError(f"Expected {RESERVED_CAPACITY} reserved slots")
+    if sum(len(code) == 3 for code in codes) != THREE_KEY_CAPACITY:
+        raise ValueError(f"Expected exactly {THREE_KEY_CAPACITY} three-key entries")
 
     if entries != generate_encoding_table(characters):
         raise ValueError("Encoding does not match the deterministic allocation")
@@ -351,14 +378,14 @@ def write_entries(entries: list[Entry]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-file", type=Path, help="Use the pinned CSV from a local file")
+    parser.add_argument("--source-file", type=Path, help="Use the pinned CCL CSV from a local file")
     parser.add_argument("--check", action="store_true", help="Validate the canonical resource only")
     args = parser.parse_args()
 
     if args.check:
         entries = read_entries(OUTPUT_PATH)
         validate_entries(entries)
-        print(f"OK: {len(entries)} characters, {RESERVED_CAPACITY} slots reserved")
+        print(f"OK: all {len(entries)} encoding slots are assigned")
         return
 
     characters = load_frequency_list(args.source_file)
@@ -369,8 +396,7 @@ def main() -> None:
     print(f"Output: {OUTPUT_PATH}")
     print(f"Characters: {len(entries)}")
     print(f"Two-key entries: {TWO_KEY_CAPACITY}")
-    print(f"Three-key entries: {CHARACTER_COUNT - TWO_KEY_CAPACITY}")
-    print(f"Reserved slots: {RESERVED_CAPACITY}")
+    print(f"Three-key entries: {THREE_KEY_CAPACITY}")
     by_code = {code: character for character, code in entries}
     for primary, alternate in PAIRED_SYLLABLE_CODES.values():
         for code in ("".join(primary), "".join(alternate)):

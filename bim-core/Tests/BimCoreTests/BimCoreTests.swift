@@ -10,16 +10,18 @@ func encodingResourceInvariants() {
     let codes = entries.map(\.code)
     let twoKeyCount = codes.count { $0.count == 2 }
     let threeKeyCount = codes.count { $0.count == 3 }
-    let totalCapacity = 26 * 26 + 26 * 5 * 26
+    let twoKeyCapacity = 26 * 26
+    let threeKeyCapacity = 26 * 5 * 26
+    let totalCapacity = twoKeyCapacity + threeKeyCapacity
 
-    #expect(entries.count == 3500)
-    #expect(Set(characters).count == 3500)
-    #expect(Set(codes).count == 3500)
+    #expect(totalCapacity == 4056)
+    #expect(entries.count == totalCapacity)
+    #expect(Set(characters).count == totalCapacity)
+    #expect(Set(codes).count == totalCapacity)
     #expect(characters.allSatisfy(isSingleHan))
     #expect(codes.allSatisfy(isValidCode))
-    #expect(twoKeyCount == 676)
-    #expect(threeKeyCount == 2824)
-    #expect(totalCapacity - entries.count == 556)
+    #expect(twoKeyCount == twoKeyCapacity)
+    #expect(threeKeyCount == threeKeyCapacity)
 
     for entry in entries {
         #expect(productionTable.encoding[entry.character] == entry.code)
@@ -37,7 +39,7 @@ func semanticAnchorIsReserved() {
 @Test("The resource stays in source frequency order")
 func frequencyOrderIsCanonical() {
     #expect(productionTable.entries.prefix(12).map(\.character) == [
-        "的", "一", "是", "不", "了", "在", "有", "人", "这", "上", "大", "来",
+        "的", "一", "是", "不", "人", "在", "有", "了", "中", "大", "国", "和",
     ])
 
     let rank = Dictionary(
@@ -55,14 +57,20 @@ func frequencyOrderIsCanonical() {
     }
 }
 
+@Test("The CCL top 4056 includes 詹")
+func cclFrequencyCoverage() {
+    #expect(productionTable.entries.firstIndex { $0.character == "詹" } == 2_594)
+    #expect(productionTable.encoding["詹"] == "v n")
+}
+
 @Test("u is the primary slot and v the secondary slot for ju, qu, and xu")
 func pairedUmlautSlots() {
-    #expect(productionTable.lookup["ju"] == "具")
-    #expect(productionTable.lookup["jv"] == "据")
+    #expect(productionTable.lookup["ju"] == "据")
+    #expect(productionTable.lookup["jv"] == "具")
     #expect(productionTable.lookup["qu"] == "去")
     #expect(productionTable.lookup["qv"] == "区")
-    #expect(productionTable.lookup["xu"] == "许")
-    #expect(productionTable.lookup["xv"] == "需")
+    #expect(productionTable.lookup["xu"] == "需")
+    #expect(productionTable.lookup["xv"] == "许")
 }
 
 @Test("Candidate hints preserve frequency rather than key order")
@@ -85,7 +93,7 @@ func characterLookup() {
 @Test("Production candidate hints expose the actual next key")
 func productionCandidateKeys() {
     #expect(productionTable.candidates2["d"]?.prefix(5).map { "\($0.secondKey) -> \($0.char)" } == [
-        "e -> 的", "a -> 大", "i -> 地", "c -> 到", "v -> 对",
+        "e -> 的", "a -> 大", "c -> 到", "i -> 地", "v -> 对",
     ])
 }
 
