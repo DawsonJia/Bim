@@ -1,30 +1,19 @@
 import AppKit
 import BimEngine
-import Carbon
 import InputMethodKit
 import OSLog
 
 private let sharedTable = EncodingTable.load()
 private let insertionRange = NSRange(location: NSNotFound, length: NSNotFound)
 private let learningCorrectionWindow = 32
+private let associationHintDuration: TimeInterval = 3
 private let controllerLogger = Logger(subsystem: "me.dawnera.inputmethod.bim", category: "Lifecycle")
-private let macKeyCodes: [Character: Int] = [
-    "a": kVK_ANSI_A, "b": kVK_ANSI_B, "c": kVK_ANSI_C, "d": kVK_ANSI_D,
-    "e": kVK_ANSI_E, "f": kVK_ANSI_F, "g": kVK_ANSI_G, "h": kVK_ANSI_H,
-    "i": kVK_ANSI_I, "j": kVK_ANSI_J, "k": kVK_ANSI_K, "l": kVK_ANSI_L,
-    "m": kVK_ANSI_M, "n": kVK_ANSI_N, "o": kVK_ANSI_O, "p": kVK_ANSI_P,
-    "q": kVK_ANSI_Q, "r": kVK_ANSI_R, "s": kVK_ANSI_S, "t": kVK_ANSI_T,
-    "u": kVK_ANSI_U, "v": kVK_ANSI_V, "w": kVK_ANSI_W, "x": kVK_ANSI_X,
-    "y": kVK_ANSI_Y, "z": kVK_ANSI_Z,
-]
 
 @objc(BimInputController)
 final class BimInputController: IMKInputController {
     private var engine = InputEngine(table: sharedTable)
-    private var candidatePanel: IMKCandidates?
-    private var candidateKeys: [String: Character] = [:]
-    private var associationPanel: AssociationHintPanel?
-    private var associationGeneration: UInt64 = 0
+    private var hintPanel: InputHintPanel?
+    private var hintGeneration: UInt64 = 0
     private var isSessionActive = false
     private var isObservingPersonalization = false
     private var pendingLearningPrefix = ""
@@ -33,7 +22,7 @@ final class BimInputController: IMKInputController {
     override func activateServer(_ sender: Any!) {
         finalizePendingLearning()
         engine.reset()
-        hideAllTransientUI()
+        hideHints()
         startObservingPersonalization()
         isSessionActive = true
         controllerLogger.info("Input session activated")
@@ -49,11 +38,11 @@ final class BimInputController: IMKInputController {
             controllerLogger.error("Input session has no text client")
             finalizePendingLearning()
             engine.reset()
-            hideAllTransientUI()
+            hideHints()
             return false
         }
 
-        hideAssociationHints()
+        hideHints()
         let modifiers = NSEvent.ModifierFlags(rawValue: UInt(flags))
         if !modifiers.intersection([.command, .control, .option]).isEmpty {
             discardPendingLearning()
@@ -105,7 +94,7 @@ final class BimInputController: IMKInputController {
         guard let client = sender as? IMKTextInput else {
             finalizePendingLearning()
             engine.reset()
-            hideAllTransientUI()
+            hideHints()
             return
         }
         finishComposition(client: client)
@@ -116,7 +105,7 @@ final class BimInputController: IMKInputController {
             cancelComposition(client: client)
         } else {
             engine.reset()
-            hideAllTransientUI()
+            hideHints()
         }
     }
 
@@ -127,7 +116,7 @@ final class BimInputController: IMKInputController {
         } else {
             finalizePendingLearning()
             engine.reset()
-            hideAllTransientUI()
+            hideHints()
         }
         controllerLogger.info("Input session deactivated")
     }
@@ -136,7 +125,7 @@ final class BimInputController: IMKInputController {
         isSessionActive = false
         finalizePendingLearning()
         engine.reset()
-        hideAllTransientUI()
+        hideHints()
         if isObservingPersonalization {
             NotificationCenter.default.removeObserver(
                 self,
@@ -149,7 +138,7 @@ final class BimInputController: IMKInputController {
     }
 
     override func hidePalettes() {
-        hideAllTransientUI()
+        hideHints()
         super.hidePalettes()
     }
 
@@ -169,25 +158,13 @@ final class BimInputController: IMKInputController {
         showBimSettings()
     }
 
-    override func candidateSelected(_ candidateString: NSAttributedString!) {
-        guard
-            let candidateString,
-            let key = candidateKeys[candidateString.string],
-            let client = self.client()
-        else {
-            return
-        }
-
-        apply(engine.process(key: key), client: client)
-    }
-
     @objc private func showBimSettings() {
         (NSApp.delegate as? AppDelegate)?.showSettings()
     }
 
     @objc private func personalizationDidChange() {
         discardPendingLearning()
-        hideAssociationHints()
+        hideHints()
     }
 
     private func apply(_ result: InputResult, client: IMKTextInput) {
@@ -198,13 +175,23 @@ final class BimInputController: IMKInputController {
             finalizePendingLearning()
             commitText(literal, client: client)
         case .candidates2(let candidates):
+            let context = precedingHanContext(client: client) ?? ""
             updateComposition(client: client)
-            showCandidates(candidates.map { ("-> \($0.char)", $0.secondKey) })
+            showCandidates(
+                candidates.map { (character: $0.char, key: $0.secondKey) },
+                after: context,
+                client: client
+            )
         case .candidates3(let candidates):
+            let context = precedingHanContext(client: client) ?? ""
             updateComposition(client: client)
-            showCandidates(candidates.map { ("-> \($0.char)", $0.thirdKey) })
+            showCandidates(
+                candidates.map { (character: $0.char, key: $0.thirdKey) },
+                after: context,
+                client: client
+            )
         case .cleared:
-            hideCandidates()
+            hideHints()
             clearMarkedText(client: client)
         }
     }
@@ -223,7 +210,7 @@ final class BimInputController: IMKInputController {
         finalizePendingLearning()
         guard !pending.isEmpty else {
             engine.reset()
-            hideAllTransientUI()
+            hideHints()
             return
         }
         commitText(pending, client: client)
@@ -231,7 +218,7 @@ final class BimInputController: IMKInputController {
 
     private func cancelComposition(client: IMKTextInput) {
         engine.reset()
-        hideAllTransientUI()
+        hideHints()
         clearMarkedText(client: client)
     }
 
@@ -250,53 +237,52 @@ final class BimInputController: IMKInputController {
             ? insertionRange
             : markedRange
         engine.reset()
-        hideAllTransientUI()
-        let commitGeneration = associationGeneration
+        hideHints()
+        let commitGeneration = hintGeneration
         client.insertText(text, replacementRange: replacementRange)
         return commitGeneration
     }
 
-    private func showCandidates(_ candidates: [(label: String, key: Character)]) {
-        hideAssociationHints()
+    private func showCandidates(
+        _ candidates: [(character: String, key: Character)],
+        after context: String,
+        client: IMKTextInput
+    ) {
         guard !candidates.isEmpty else {
-            hideCandidates()
+            hideHints()
             return
         }
 
-        candidateKeys = Dictionary(uniqueKeysWithValues: candidates)
-        let selectionKeys = candidates.compactMap { candidate in
-            macKeyCodes[candidate.key].map { NSNumber(value: $0) }
+        let keys = Dictionary(uniqueKeysWithValues: candidates.map {
+            ($0.character, $0.key)
+        })
+        let ranked = PersonalizationStore.shared.predictions(
+            after: context,
+            table: sharedTable,
+            restrictedTo: Set(keys.keys)
+        )
+        let hints = ranked.compactMap { prediction in
+            keys[prediction.character].map {
+                InputHint(character: prediction.character, code: String($0))
+            }
         }
-        precondition(selectionKeys.count == candidates.count, "Candidate key must be an ASCII letter")
+        showHints(hints, for: client)
+    }
 
-        if candidatePanel == nil {
-            let panel = IMKCandidates(
-                server: server(),
-                panelType: IMKCandidatePanelType(kIMKScrollingGridCandidatePanel)
-            )
-            panel?.setAttributes([IMKCandidatesSendServerKeyEventFirst: true])
-            panel?.setDismissesAutomatically(false)
-            candidatePanel = panel
+    private func showHints(
+        _ hints: [InputHint],
+        for client: IMKTextInput,
+        hideAfter delay: TimeInterval? = nil
+    ) {
+        if hintPanel == nil {
+            hintPanel = InputHintPanel()
         }
-
-        candidatePanel?.setCandidateData(candidates.map(\.label))
-        candidatePanel?.setSelectionKeys(selectionKeys)
-        candidatePanel?.show(IMKCandidatesLocationHint(kIMKLocateCandidatesBelowHint))
+        hintPanel?.show(hints, for: client, hideAfter: delay)
     }
 
-    private func hideCandidates() {
-        candidatePanel?.hide()
-        candidateKeys.removeAll(keepingCapacity: true)
-    }
-
-    private func hideAssociationHints() {
-        associationGeneration &+= 1
-        associationPanel?.hide()
-    }
-
-    private func hideAllTransientUI() {
-        hideCandidates()
-        hideAssociationHints()
+    private func hideHints() {
+        hintGeneration &+= 1
+        hintPanel?.hide()
     }
 
     private func startObservingPersonalization() {
@@ -318,42 +304,35 @@ final class BimInputController: IMKInputController {
         let commitGeneration = commitText(character, client: client)
         scheduleAssociationHints(
             after: predictionContext,
-            client: client,
             commitGeneration: commitGeneration
         )
     }
 
     private func scheduleAssociationHints(
         after context: String,
-        client: IMKTextInput,
         commitGeneration: UInt64
     ) {
-        guard isSessionActive, associationGeneration == commitGeneration else { return }
+        guard isSessionActive, hintGeneration == commitGeneration else { return }
         let predictions = PersonalizationStore.shared.predictions(after: context, table: sharedTable)
         guard !predictions.isEmpty else { return }
 
-        let clientIdentifier = client.uniqueClientIdentifierString()
         DispatchQueue.main.async { [weak self] in
             guard
                 let self,
                 self.isSessionActive,
-                self.associationGeneration == commitGeneration,
+                self.hintGeneration == commitGeneration,
                 self.engine.state == .initial,
                 PersonalizationSettings.isEnabled,
-                let currentClient = self.client(),
-                currentClient.uniqueClientIdentifierString() == clientIdentifier
+                let currentClient = self.client()
             else {
                 return
             }
-            if let currentContext = self.precedingHanContext(client: currentClient),
-               currentContext != context {
-                return
-            }
 
-            if self.associationPanel == nil {
-                self.associationPanel = AssociationHintPanel()
-            }
-            self.associationPanel?.show(predictions, for: currentClient)
+            self.showHints(
+                predictions.map { InputHint(character: $0.character, code: $0.code) },
+                for: currentClient,
+                hideAfter: associationHintDuration
+            )
         }
     }
 

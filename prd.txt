@@ -22,10 +22,10 @@ TODO: 未来可以用 `[` 进入生僻字 escape layer, 例如 `h[es`. 当前 ru
 
 ## 状态机
 
-- Initial + 字母 -> 保存首键, 显示所有合法第二键.
+- Initial + 字母 -> 保存首键, 在合法第二键域内显示配置数量的上下文提示.
 - Initial + 控制符 -> 原样输出控制符.
 - AfterFirst + 字母 -> 提交唯一 2 键映射. 无映射时提交完整原始编码.
-- AfterFirst + 有后继的控制符 -> 保存控制符, 显示所有合法第三键.
+- AfterFirst + 有后继的控制符 -> 保存控制符, 在合法第三键域内显示配置数量的上下文提示.
 - AfterFirst + 无后继的控制符 -> 提交完整原始文本并回到 Initial.
 - AfterControl + 字母 -> 提交唯一 3 键映射. 无映射时提交完整原始编码.
 - 任意组合态 + Backspace -> 只删除一层未提交编码.
@@ -91,20 +91,21 @@ xu -> 许, xv -> 需
 
 ## 候选提示
 
-- 输入首键后显示所有合法第二键和对应字符.
-- 输入控制符后显示所有合法第三键和对应字符.
-- 提示顺序使用源频率顺序.
-- 系统候选窗显示真实字母 selection key, 点击候选等价于输入该下一键.
+- 输入首键后, 从所有合法第二键和对应字符中显示配置数量的提示.
+- 输入控制符后, 从所有合法第三键和对应字符中显示配置数量的提示.
+- 提示先限制到当前编码前缀的合法字符, 再使用与下一字联想相同的上下文模型排序; 没有上下文证据的名额按源频率补足.
+- 提示数量与下一字联想共用一个 1 到 10 的用户设置.
+- 自定义提示条只读且不激活, 用户按显示的下一键继续输入.
 - 候选提示用于学习编码, 不引入一对多选择语义.
 
 ## 下一字联想
 
 下一字联想是编码学习提示, 不是新的输入路径:
 
-- 每次确定汉字提交后, 在光标旁短暂显示最多 5 个 `下一字 + 完整 bim 编码`.
+- 每次确定汉字提交后, 在光标旁短暂显示 `下一字 + 完整 bim 编码`. 默认显示 10 个, 用户可设置为 1 到 10 个.
 - 提示窗不激活, 忽略鼠标, 没有 selection key, 不能直接提交字符.
-- 用户开始输入下一编码时, 联想窗立即隐藏, 组合态继续使用现有 next-key candidate grid.
-- 联想不改变 `code -> character` 唯一映射, 也不对确定编码做动态排序.
+- 用户开始输入下一编码时, 同一提示条立即更新为当前编码前缀内的上下文候选.
+- 联想只改变教学提示的顺序, 不改变 `code -> character` 唯一映射或实际提交结果.
 
 冷启动使用单一 bundled `prediction_priors.json`. 它从固定 revision 的 Rime Essay 生成, 只包含 1 到 2 字上下文及后继权重. 运行时不引入大模型或网络服务.
 
@@ -120,7 +121,7 @@ xu -> 许, xv -> 需
 
 个人模型写入 `~/Library/Application Support/me.dawnera.inputmethod.bim/personal-language-model.json`. 设置页使用一个默认开启的开关同时控制联想和学习, 并提供独立清除操作. 关闭时保留已有数据, 清除只删除个人 overlay, 不删除 bundled prior.
 
-被动联想窗必须是 controller-owned 的 custom nonactivating `NSPanel`. `IMKCandidates` 没有公开的只读模式, 只用于现有可交互的组合态 next-key grid. 多个 input session 只共享不持有 client 的个人模型, panel, timer 和 client identity 都属于各自 controller.
+全域联想和编码前缀提示共用 controller-owned custom nonactivating `NSPanel`. 多个 input session 只共享不持有 client 的个人模型, panel, timer 和 generation 都属于各自 controller.
 
 ## 设计边界
 

@@ -73,6 +73,13 @@ func candidateFrequencyOrder() {
     #expect(table.candidates3["a'"]?.map(\.char) == ["丙", "丁"])
 }
 
+@Test("Production candidate hints expose the actual next key")
+func productionCandidateKeys() {
+    #expect(productionTable.candidates2["d"]?.prefix(5).map { "\($0.secondKey) -> \($0.char)" } == [
+        "e -> 的", "a -> 大", "i -> 地", "c -> 到", "v -> 对",
+    ])
+}
+
 @Test("Two-key and three-key sequences commit and return to initial")
 func stateMachineCommits() {
     var engine = InputEngine(table: testTable())

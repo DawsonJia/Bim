@@ -1,18 +1,20 @@
 import AppKit
-import BimEngine
 import InputMethodKit
+
+struct InputHint {
+    let character: String
+    let code: String
+}
 
 private final class NonactivatingHintWindow: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }
 
-final class AssociationHintPanel {
+final class InputHintPanel {
     private static let horizontalPadding: CGFloat = 12
     private static let verticalPadding: CGFloat = 8
     private static let caretGap: CGFloat = 5
-    private static let displayDuration: TimeInterval = 3
-
     private let window: NonactivatingHintWindow
     private let background: NSVisualEffectView
     private let label: NSTextField
@@ -55,8 +57,12 @@ final class AssociationHintPanel {
         window.contentView = background
     }
 
-    func show(_ predictions: [NextCharacterPrediction], for client: IMKTextInput) {
-        guard !predictions.isEmpty else {
+    func show(
+        _ hints: [InputHint],
+        for client: IMKTextInput,
+        hideAfter delay: TimeInterval? = nil
+    ) {
+        guard !hints.isEmpty else {
             hide()
             return
         }
@@ -71,11 +77,11 @@ final class AssociationHintPanel {
             return
         }
 
-        label.attributedStringValue = Self.label(for: predictions)
+        label.attributedStringValue = Self.label(for: hints)
         label.setAccessibilityLabel(
-            predictions.map { "\($0.character), 编码 \($0.code)" }.joined(separator: ", ")
+            hints.map { "\($0.character), 编码 \($0.code)" }.joined(separator: ", ")
         )
-        let labelSize = label.intrinsicContentSize
+        let labelSize = label.fittingSize
         let contentSize = NSSize(
             width: ceil(labelSize.width + Self.horizontalPadding * 2),
             height: ceil(labelSize.height + Self.verticalPadding * 2)
@@ -109,8 +115,9 @@ final class AssociationHintPanel {
         window.orderFrontRegardless()
 
         generation &+= 1
+        guard let delay else { return }
         let visibleGeneration = generation
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.displayDuration) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self, self.generation == visibleGeneration else { return }
             self.hide()
         }
@@ -121,7 +128,7 @@ final class AssociationHintPanel {
         window.orderOut(nil)
     }
 
-    private static func label(for predictions: [NextCharacterPrediction]) -> NSAttributedString {
+    private static func label(for hints: [InputHint]) -> NSAttributedString {
         let result = NSMutableAttributedString()
         let characterAttributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 16, weight: .medium),
@@ -136,15 +143,15 @@ final class AssociationHintPanel {
             .foregroundColor: NSColor.tertiaryLabelColor,
         ]
 
-        for (index, prediction) in predictions.enumerated() {
+        for (index, hint) in hints.enumerated() {
             if index > 0 {
                 result.append(NSAttributedString(string: "   ", attributes: separatorAttributes))
             }
             result.append(
-                NSAttributedString(string: prediction.character, attributes: characterAttributes)
+                NSAttributedString(string: hint.character, attributes: characterAttributes)
             )
             result.append(NSAttributedString(string: " ", attributes: separatorAttributes))
-            result.append(NSAttributedString(string: prediction.code, attributes: codeAttributes))
+            result.append(NSAttributedString(string: hint.code, attributes: codeAttributes))
         }
         return result
     }

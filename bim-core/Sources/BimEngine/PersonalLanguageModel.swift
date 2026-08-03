@@ -241,6 +241,7 @@ public struct PersonalLanguageModel: Sendable {
         after text: String,
         prior: PredictionPriorTable = .empty,
         encodingTable: EncodingTable,
+        restrictedTo allowedCharacters: Set<String>? = nil,
         limit: Int = 5
     ) -> [NextCharacterPrediction] {
         guard limit > 0 else { return [] }
@@ -263,9 +264,14 @@ public struct PersonalLanguageModel: Sendable {
             }
         }
 
-        let predictions: [NextCharacterPrediction] = scores.compactMap { entry in
-            guard let code = encodingTable.encoding[entry.key] else { return nil }
-            return NextCharacterPrediction(character: entry.key, code: code, score: entry.value)
+        let characters = allowedCharacters ?? Set(scores.keys)
+        let predictions: [NextCharacterPrediction] = characters.compactMap { character in
+            guard let code = encodingTable.encoding[character] else { return nil }
+            return NextCharacterPrediction(
+                character: character,
+                code: code,
+                score: scores[character, default: 0]
+            )
         }
         return predictions.sorted {
             if $0.score != $1.score {

@@ -31,10 +31,9 @@ SOURCE_URL = (
 SOURCE_SHA256 = "a6f8409c261e5d21bd78e6cbcde8f8e1ef7f68c07ff1c2692c07dd4ff4151cea"
 
 MAXIMUM_PHRASE_LENGTH = 12
-MAXIMUM_CANDIDATES = 5
 MINIMUM_CONTEXT_WEIGHT = 1_000
 EXPECTED_CONTEXT_COUNT = 25_533
-EXPECTED_CANDIDATE_COUNT = 86_684
+EXPECTED_CANDIDATE_COUNT = 387_989
 
 ContextCounts = dict[str, collections.Counter[str]]
 
@@ -44,6 +43,7 @@ def source_bytes(source_file: Path | None) -> bytes:
         data = source_file.read_bytes()
     else:
         print(f"Downloading pinned Rime Essay source at {SOURCE_REVISION}...")
+        # TODO: Retry incomplete responses while preserving the pinned digest check.
         with urllib.request.urlopen(SOURCE_URL, timeout=30) as response:
             data = response.read()
 
@@ -106,7 +106,7 @@ def make_payload(
         ordered = sorted(
             candidates.items(),
             key=lambda item: (-item[1], frequency_rank[item[0]]),
-        )[:MAXIMUM_CANDIDATES]
+        )
         contexts[context] = [
             {"character": character, "weight": weight}
             for character, weight in ordered
@@ -132,7 +132,7 @@ def validate_payload(
             or any(character not in allowed for character in context)
         ):
             raise ValueError(f"Invalid prediction context: {context!r}")
-        if not isinstance(raw_candidates, list) or not 1 <= len(raw_candidates) <= MAXIMUM_CANDIDATES:
+        if not isinstance(raw_candidates, list) or not raw_candidates:
             raise ValueError(f"Invalid candidates for context: {context}")
 
         candidates: list[tuple[str, int]] = []

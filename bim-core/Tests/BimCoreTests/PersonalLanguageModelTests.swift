@@ -10,9 +10,9 @@ func predictionPriorResourceInvariants() {
     let contexts = productionPrior.contexts
 
     #expect(contexts.count == 25_533)
-    #expect(contexts.values.reduce(0) { $0 + $1.count } == 86_684)
+    #expect(contexts.values.reduce(0) { $0 + $1.count } == 387_989)
     #expect(contexts.keys.allSatisfy { (1...2).contains($0.count) })
-    #expect(contexts.values.allSatisfy { (1...5).contains($0.count) })
+    #expect(contexts.values.allSatisfy { !$0.isEmpty })
     #expect(contexts.values.flatMap { $0 }.allSatisfy {
         predictionProductionTable.encoding[$0.character] != nil && $0.weight > 0
     })
@@ -25,10 +25,53 @@ func predictionPriorResourceInvariants() {
     let predictions = PersonalLanguageModel().predictions(
         after: "我们",
         prior: productionPrior,
-        encodingTable: predictionProductionTable
+        encodingTable: predictionProductionTable,
+        limit: 10
     )
-    #expect(predictions.count == 5)
+    #expect(predictions.count == 10)
     #expect(predictions.allSatisfy { predictionProductionTable.encoding[$0.character] == $0.code })
+
+    let initialHints = PersonalLanguageModel().predictions(
+        after: "你",
+        prior: productionPrior,
+        encodingTable: predictionProductionTable,
+        limit: 10
+    )
+    #expect(initialHints.prefix(5).map { "\($0.character) \($0.code)" } == [
+        "的 de", "们 mf", "可 ke", "就 jq", "会 hv",
+    ])
+
+    #expect(contexts["我"]?.first { $0.character == "爱" }?.weight == 7_525)
+
+    let firstKeyCandidates = predictionProductionTable.candidates2["a"] ?? []
+    let firstKeyDomain = Set(firstKeyCandidates.map(\.char))
+    let contextualHints = PersonalLanguageModel().predictions(
+        after: "我",
+        prior: productionPrior,
+        encodingTable: predictionProductionTable,
+        restrictedTo: firstKeyDomain,
+        limit: 10
+    )
+    #expect(contextualHints.count == 10)
+    #expect(contextualHints.prefix(4).map { "\($0.code) \($0.character)" } == [
+        "ak 知", "ai 爱", "az 连", "aa 啊",
+    ])
+
+    let fallbackHints = PersonalLanguageModel().predictions(
+        after: "龘",
+        prior: productionPrior,
+        encodingTable: predictionProductionTable,
+        restrictedTo: firstKeyDomain,
+        limit: 5
+    )
+    #expect(fallbackHints.map { "\($0.code) \($0.character)" } == [
+        "ad 力", "af 量", "ag 利", "aj 政", "ak 知",
+    ])
+    #expect(PersonalLanguageModel().predictions(
+        after: "龘",
+        prior: productionPrior,
+        encodingTable: predictionProductionTable
+    ).isEmpty)
 }
 
 @Test("Personal evidence overtakes the injected cold-start prior")

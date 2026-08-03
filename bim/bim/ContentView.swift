@@ -4,6 +4,8 @@ import SwiftUI
 struct ContentView: View {
     @AppStorage(PersonalizationSettings.enabledKey)
     private var personalizedPredictionsEnabled = true
+    @AppStorage(PersonalizationSettings.predictionLimitKey)
+    private var predictionLimit = PersonalizationSettings.defaultPredictionLimit
     @State private var showsClearConfirmation = false
     @State private var showsClearFailure = false
 
@@ -52,7 +54,7 @@ struct ContentView: View {
                 Text("开始输入")
                     .font(.title2.bold())
 
-                setupStep(1, "先按一个字母. 候选窗口会显示每个下一键及其确定字符.")
+                setupStep(1, "先按一个字母. 提示条会结合前文显示最相关的下一键及其确定字符.")
                 setupStep(2, "按提示的第二个字母直接出字, 不需要空格确认.")
                 setupStep(3, "扩展字符使用 字母 + 空格或 , . ; ' + 字母 的三键编码.")
 
@@ -62,7 +64,7 @@ struct ContentView: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("联想学习")
+                Text("提示和联想")
                     .font(.title2.bold())
 
                 Toggle("联想提示和本地学习", isOn: $personalizedPredictionsEnabled)
@@ -70,13 +72,22 @@ struct ContentView: View {
                         PersonalizationSettings.notifyChange()
                     }
 
-                Text("提交汉字后, 光标旁最多显示 5 个下一字及完整编码. 提示不能点击或直接上屏, 请按编码自己输入.")
+                Stepper(
+                    "每次显示 \(predictionLimit) 个提示",
+                    value: $predictionLimit,
+                    in: PersonalizationSettings.predictionLimitRange
+                )
+                .onChange(of: predictionLimit) { _ in
+                    PersonalizationSettings.notifyChange()
+                }
+
+                Text("提交汉字后显示可能的下一字; 输入编码前缀后, 同一提示条会缩小到匹配编码. 提示不能点击或直接上屏, 请按编码自己输入.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack {
-                    Text("关闭后停止提示和学习, 已有计数会保留到手动清除.")
+                    Text("关闭后停止上下文联想和学习; 编码前缀提示仍按固定字频显示. 已有计数会保留到手动清除.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Spacer()

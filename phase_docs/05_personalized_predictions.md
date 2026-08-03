@@ -12,12 +12,13 @@
 - [x] 从 pinned Rime Essay source 可复现生成单一 bundled prior.
 - [x] 只持久化聚合 snapshot, 不保存完整句子.
 - [x] 默认开启联想和本地学习, 支持关闭和清除.
+- [x] 两种提示默认显示 10 个, 支持用户设置为 1 到 10 个.
 - [x] 在 Application Support 使用 versioned JSON, atomic write, `0700` directory 和 `0600` file.
 - [x] 让最近 32 个字符保留修正能力, 普通 Backspace 不学习被撤销字符.
 - [x] 对 Undo, 选区替换和未知 context mismatch 使用保守 discard 语义.
-- [x] 使用 read-only nonactivating `NSPanel` 显示完整编码, 不允许点击或快捷提交.
-- [x] 让 passive association panel 和 composition candidate grid 保持互斥.
-- [x] 按 input session 隔离 panel lifecycle, client identity 和 async generation.
+- [x] 使用同一个 read-only nonactivating `NSPanel` 显示全域联想和编码前缀候选.
+- [x] 在固定编码候选域内复用上下文排序, 并用源频率补足无证据项.
+- [x] 使用 controller-owned input session 和 generation 统一淘汰过期 panel.
 - [x] 更新设置页, README, PRD 和隐私说明.
 - [x] 通过 model regression tests, generator check, clean Debug 和 signed Release build.
 - [x] 验证 Release Hardened Runtime, strict code signature, bundled resources 和 no `.appex`.

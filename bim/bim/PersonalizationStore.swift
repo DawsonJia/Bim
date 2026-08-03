@@ -4,14 +4,25 @@ import OSLog
 
 enum PersonalizationSettings {
     static let enabledKey = "personalizedPredictionsEnabled"
+    static let predictionLimitKey = "predictionLimit"
+    static let defaultPredictionLimit = 10
+    static let predictionLimitRange = 1...10
     static let didChange = Notification.Name("BimPersonalizationDidChange")
 
     static var isEnabled: Bool {
         UserDefaults.standard.bool(forKey: enabledKey)
     }
 
+    static var predictionLimit: Int {
+        let storedValue = UserDefaults.standard.integer(forKey: predictionLimitKey)
+        return min(max(storedValue, predictionLimitRange.lowerBound), predictionLimitRange.upperBound)
+    }
+
     static func registerDefaults() {
-        UserDefaults.standard.register(defaults: [enabledKey: true])
+        UserDefaults.standard.register(defaults: [
+            enabledKey: true,
+            predictionLimitKey: defaultPredictionLimit,
+        ])
     }
 
     static func notifyChange() {
@@ -56,13 +67,18 @@ final class PersonalizationStore: NSObject {
         super.init()
     }
 
-    func predictions(after context: String, table: EncodingTable) -> [NextCharacterPrediction] {
-        guard PersonalizationSettings.isEnabled else { return [] }
+    func predictions(
+        after context: String,
+        table: EncodingTable,
+        restrictedTo candidates: Set<String>? = nil
+    ) -> [NextCharacterPrediction] {
+        let isEnabled = PersonalizationSettings.isEnabled
         return model.predictions(
-            after: context,
-            prior: prior,
+            after: isEnabled ? context : "",
+            prior: isEnabled ? prior : .empty,
             encodingTable: table,
-            limit: 5
+            restrictedTo: candidates,
+            limit: PersonalizationSettings.predictionLimit
         )
     }
 
