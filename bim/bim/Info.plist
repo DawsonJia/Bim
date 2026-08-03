@@ -11,7 +11,7 @@
     <key>CFBundleDisplayName</key>
     <string>bim</string>
     <key>CFBundleIconFile</key>
-    <string>BimIcon.tiff</string>
+    <string>BimInputIcon.tiff</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -51,8 +51,6 @@
                     <key>Primary</key>
                     <string>b</string>
                 </dict>
-                <key>tsInputModeDefaultStateKey</key>
-                <true/>
                 <key>tsInputModeIsVisibleKey</key>
                 <true/>
                 <key>tsInputModePrimaryInScriptKey</key>

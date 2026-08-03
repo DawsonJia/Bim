@@ -42,10 +42,10 @@ struct ContentView: View {
                 Text("安装并启用")
                     .font(.title2.bold())
 
-                setupStep(1, "先移除旧输入源和旧 bim.app, 再将新版放入 ~/Library/Input Methods/. 不要合并覆盖 bundle.")
-                setupStep(2, "退出登录并重新登录 macOS, 让系统发现新的输入法.")
-                setupStep(3, "打开 系统设置 > 键盘 > 文本输入 > 编辑, 添加简体中文下的 bim.")
-                setupStep(4, "切换到 bim, 在 TextEdit 输入 ha, 应得到 哈.")
+                setupStep(1, "开发测试时, 在项目根目录运行 ./scripts/install-dev.sh.")
+                setupStep(2, "脚本会完整替换旧 bundle, 注册输入源并刷新系统服务, 无需退出登录.")
+                setupStep(3, "从输入法菜单切换到 bim. 若菜单中没有, 再到键盘设置中添加.")
+                setupStep(4, "在 TextEdit 输入 ha, 应得到 哈.")
             }
 
             VStack(alignment: .leading, spacing: 14) {
@@ -106,7 +106,7 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            Text("更新应用后如果输入法没有立即生效, 请再次退出登录并重新登录.")
+            Text("不要手动合并覆盖旧 bundle. 开发更新请重复运行 install-dev.sh, 让安装路径和系统注册保持一致.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
