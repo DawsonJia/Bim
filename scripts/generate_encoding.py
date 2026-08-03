@@ -34,10 +34,10 @@ SOURCE_URL = (
 SOURCE_SHA256 = "e61420b909b7b39876e5ff0840513184debbbab44c7f2bbfcf0f839ca79c1f83"
 
 LETTERS = tuple("abcdefghijklmnopqrstuvwxyz")
-BIM_CONTROLS = (" ", ",", ".", ";", "'")
+CONTROL_PRIORITY = (";", " ", "'", ",", ".")
 CHARACTER_COUNT = 3500
 TWO_KEY_CAPACITY = len(LETTERS) ** 2
-THREE_KEY_CAPACITY = len(LETTERS) ** 2 * len(BIM_CONTROLS)
+THREE_KEY_CAPACITY = len(LETTERS) ** 2 * len(CONTROL_PRIORITY)
 TOTAL_CAPACITY = TWO_KEY_CAPACITY + THREE_KEY_CAPACITY
 RESERVED_CAPACITY = TOTAL_CAPACITY - CHARACTER_COUNT
 
@@ -256,12 +256,16 @@ def generate_encoding_table(characters: list[str]) -> list[Entry]:
     for first in LETTERS:
         for third in LETTERS:
             free_three_by_ends[(first, third)] = [
-                (first, control, third) for control in BIM_CONTROLS
+                (first, control, third) for control in CONTROL_PRIORITY
             ]
 
     free_three_by_first = {
         first: sorted(
-            [(first, control, third) for control in BIM_CONTROLS for third in LETTERS],
+            [
+                (first, control, third)
+                for control in CONTROL_PRIORITY
+                for third in LETTERS
+            ],
             key=ergonomic_score,
         )
         for first in LETTERS
@@ -270,7 +274,7 @@ def generate_encoding_table(characters: list[str]) -> list[Entry]:
         [
             (first, control, third)
             for first in LETTERS
-            for control in BIM_CONTROLS
+            for control in CONTROL_PRIORITY
             for third in LETTERS
         ],
         key=ergonomic_score,
@@ -309,7 +313,7 @@ def validate_entries(entries: list[Entry]) -> None:
         ) or (
             len(code) == 3
             and code[0] in LETTERS
-            and code[1] in BIM_CONTROLS
+            and code[1] in CONTROL_PRIORITY
             and code[2] in LETTERS
         )
 
