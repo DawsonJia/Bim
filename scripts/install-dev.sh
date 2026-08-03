@@ -151,7 +151,7 @@ print "Registering the final bundle and refreshing text input services..."
 "$helper" register "$target_app"
 restart_input_services
 
-/usr/bin/open -gj "$target_app"
+/usr/bin/open -g "$target_app"
 connection_ready=false
 for _ in {1..40}; do
     if "$helper" port >/dev/null 2>&1; then
