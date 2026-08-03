@@ -10,6 +10,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var server: IMKServer?
     private var settingsWindowController: NSWindowController?
 
+    static func main() {
+        let application = NSApplication.shared
+        let delegate = AppDelegate()
+        application.delegate = delegate
+        application.run()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         PersonalizationSettings.registerDefaults()
         _ = PersonalizationStore.shared
