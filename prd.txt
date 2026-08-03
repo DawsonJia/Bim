@@ -113,7 +113,8 @@ xu -> 许, xv -> 需
 
 本地个性化默认开启. `PersonalLanguageModel` 在冷启动 prior 上叠加用户自己的稀疏统计:
 
-- 只保存 `1/2 字上下文 -> 下一字权重`, 不保存完整句子.
+- 只保存 `1 到 4 字上下文 -> 下一字权重`, 不保存完整句子.
+- 预测只采用当前最长的可靠上下文. 连续输入至少两个汉字后, 最短回退边界是两字, 不把末字的词内续写误当成整段文本的下一字.
 - 个人证据随样本增加逐步压过 prior, 不设置训练完成后的特殊切换状态.
 - 同一上下文的旧权重指数衰减, 新习惯可以替代旧习惯.
 - context 使用 LRU 上限, 每个 context 的 successor 也有固定上限.
@@ -125,6 +126,20 @@ xu -> 许, xv -> 需
 
 全域联想和编码前缀提示共用 controller-owned custom nonactivating `NSPanel`. 多个 input session 只共享不持有 client 的个人模型, panel, timer 和 generation 都属于各自 controller.
 
+## 编码反查
+
+编码反查是临时学习工具, 不增加新的输入或选字路径:
+
+- bim 激活时, `Control-Shift-B` 取消未完成的组合并打开单一查字窗口. 打开前先校验待学习上下文, 避免把已经失效的片段写入长期模型.
+- 输入框获得焦点后, 从已启用且可选择的非 bim 中文键盘输入源中自动选择上次查字所用的输入源. 没有历史且只有一个候选时直接选择; 多个候选时保持当前输入源, 由用户通过系统输入菜单明确选择一次. 关闭时同步记住实际使用的输入源. UI 直接查询 engine 的同一份 `character -> code` 索引, 不维护第二份反查数据.
+- 结果保留输入顺序和未收录字符. 三键编码中的空格只在 UI 显示为 `␠`, engine 数据保持不变.
+- 再按相同快捷键, `Escape`, 返回按钮或标题栏关闭按钮都会关闭. 输入源切换不会关闭窗口.
+- 查字窗口由 app delegate 持有, 不属于任一 input session. 关闭时恢复打开前的应用和输入源, 不依赖 controller 的 deactivate 生命周期.
+
+## 系统语言切换
+
+bim 在 input method 和具体 input mode 两级声明 `TICapsLockLanguageSwitchCapable`, 并将模式标记为 `smSimpChinese` 和 `Hans` repertoire. Controller 向 InputMethodKit 声明接收 `.flagsChanged`, 让 Caps Lock modifier 进入系统的 Roman-switch 管线, 但不自行选择输入源. Caps Lock 在 bim 与 ABC 或其他 Latin source 之间的状态和历史仍由 macOS 管理. bim 不监听全局键盘, 不调用 TIS 模拟双向切换, 也不增加内部 ASCII mode. 系统选项关闭时不提供私有兜底路径.
+
 ## 设计边界
 
 - 当前 runtime 只支持 macOS standalone InputMethodKit app.
@@ -132,3 +147,4 @@ xu -> 许, xv -> 需
 - 当前只做单字确定编码和被动下一字联想, 不做自动上屏, 词组编码或整句生成.
 - TODO: 通过真实日常输入人工审查高频前 200 字. 任何调整都应以确定性 swap 完成, 保持编码唯一和容量不变.
 - TODO: 在真实垂直文本客户端验证 custom hint panel placement.
+- TODO: 用固定版本且许可明确的连续中文文本语料替换或补充 Rime 词条权重, 再评估跨词 backoff. 当前冷启动数据只适合有完整上下文证据的词内预测.

@@ -74,6 +74,8 @@ public struct NextCharacterPrediction: Equatable, Sendable {
 }
 
 public struct PersonalLanguageModel: Sendable {
+    public static let maximumContextLength = 4
+
     public struct Configuration: Equatable, Sendable {
         public let maximumContexts: Int
         public let maximumSuccessorsPerContext: Int
@@ -215,7 +217,7 @@ public struct PersonalLanguageModel: Sendable {
     }
 
     /// Learns only transitions ending in `finalizedText`. Call this after edits are resolved.
-    /// `precedingText` supplies up to two already-finalized Han characters without relearning them.
+    /// `precedingText` supplies already-finalized Han context without relearning it.
     public mutating func learn(finalizedText: String, after precedingText: String = "") {
         var history = precedingText.trailingHanCharacters
         for character in finalizedText.map(String.init) {
@@ -231,7 +233,7 @@ public struct PersonalLanguageModel: Sendable {
                 )
             }
             history.append(character)
-            if history.count > 2 {
+            if history.count > Self.maximumContextLength {
                 history.removeFirst()
             }
         }
@@ -248,7 +250,9 @@ public struct PersonalLanguageModel: Sendable {
 
         let history = text.trailingHanCharacters
         var scores: [String: Double] = [:]
-        for (index, context) in history.suffixContexts.enumerated() {
+        let minimumContextLength = history.count > 1 ? 2 : 1
+        for context in history.suffixContexts.reversed()
+        where context.count >= minimumContextLength {
             let personal = encodableWeights(statistics[context]?.successors ?? [:], in: encodingTable)
             let baseline = encodableDistribution(prior.contexts[context] ?? [], in: encodingTable)
             let personalTotal = personal.values.reduce(0, +)
@@ -256,12 +260,12 @@ public struct PersonalLanguageModel: Sendable {
             let totalEvidence = personalTotal + priorEvidence
             guard totalEvidence > 0 else { continue }
 
-            let contextWeight = Double(index + 1)
             for character in Set(personal.keys).union(baseline.keys) {
                 let evidence = personal[character, default: 0]
                     + priorEvidence * baseline[character, default: 0]
-                scores[character, default: 0] += contextWeight * evidence / totalEvidence
+                scores[character] = evidence / totalEvidence
             }
+            break
         }
 
         let characters = allowedCharacters ?? Set(scores.keys)
@@ -393,13 +397,19 @@ private extension String {
 
     var isHanContext: Bool {
         let characters = map(String.init)
-        return (1...2).contains(characters.count) && characters.allSatisfy(\.isSingleHan)
+        return (1...PersonalLanguageModel.maximumContextLength).contains(characters.count)
+            && characters.allSatisfy(\.isSingleHan)
     }
 
     var trailingHanCharacters: [String] {
         var result: [String] = []
         for character in reversed().map(String.init) {
-            guard character.isSingleHan, result.count < 2 else { break }
+            guard
+                character.isSingleHan,
+                result.count < PersonalLanguageModel.maximumContextLength
+            else {
+                break
+            }
             result.append(character)
         }
         return result.reversed()

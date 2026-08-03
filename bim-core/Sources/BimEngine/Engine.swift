@@ -54,6 +54,13 @@ public struct EncodingTable: Sendable {
         self.candidates3 = candidates3
     }
 
+    public func encodings(for text: String) -> [(character: String, code: String?)] {
+        text.map { element in
+            let character = String(element)
+            return (character: character, code: encoding[character])
+        }
+    }
+
     public static func load() -> EncodingTable {
         guard let url = Bundle.module.url(forResource: "encoding_table", withExtension: "json") else {
             fatalError("Missing encoding_table.json")

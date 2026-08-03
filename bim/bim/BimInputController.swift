@@ -3,7 +3,6 @@ import BimEngine
 import InputMethodKit
 import OSLog
 
-private let sharedTable = EncodingTable.load()
 private let insertionRange = NSRange(location: NSNotFound, length: NSNotFound)
 private let learningCorrectionWindow = 32
 private let associationHintDuration: TimeInterval = 3
@@ -11,16 +10,40 @@ private let controllerLogger = Logger(subsystem: "me.dawnera.inputmethod.bim", c
 
 @objc(BimInputController)
 final class BimInputController: IMKInputController {
-    private var engine = InputEngine(table: sharedTable)
+    private var engine = InputEngine(table: AppDelegate.encodingTable)
     private var hintPanel: InputHintPanel?
     private var hintGeneration: UInt64 = 0
     private var isSessionActive = false
+    private var isLookupClient = false
     private var isObservingPersonalization = false
     private var pendingLearningPrefix = ""
     private var pendingLearningText = ""
 
+    override func recognizedEvents(_ sender: Any!) -> Int {
+        let events: NSEvent.EventTypeMask = [.keyDown, .flagsChanged]
+        return Int(events.rawValue)
+    }
+
+    override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
+        guard let event else { return false }
+        switch event.type {
+        case .keyDown:
+            return handleKeyDown(
+                event.characters,
+                keyCode: Int(event.keyCode),
+                modifiers: event.modifierFlags,
+                client: sender
+            )
+        case .flagsChanged:
+            return false
+        default:
+            return false
+        }
+    }
+
     override func activateServer(_ sender: Any!) {
         finalizePendingLearning()
+        isLookupClient = (NSApp.delegate as? AppDelegate)?.isCharacterLookupActive == true
         engine.reset()
         hideHints()
         startObservingPersonalization()
@@ -28,11 +51,11 @@ final class BimInputController: IMKInputController {
         controllerLogger.info("Input session activated")
     }
 
-    override func inputText(
-        _ string: String!,
-        key keyCode: Int,
-        modifiers flags: Int,
-        client sender: Any!
+    private func handleKeyDown(
+        _ string: String?,
+        keyCode: Int,
+        modifiers: NSEvent.ModifierFlags,
+        client sender: Any?
     ) -> Bool {
         guard let client = sender as? IMKTextInput else {
             controllerLogger.error("Input session has no text client")
@@ -42,8 +65,12 @@ final class BimInputController: IMKInputController {
             return false
         }
 
+        if CharacterLookupShortcut.matches(keyCode: keyCode, modifiers: modifiers) {
+            openCharacterLookup(client: client)
+            return true
+        }
+
         hideHints()
-        let modifiers = NSEvent.ModifierFlags(rawValue: UInt(flags))
         if !modifiers.intersection([.command, .control, .option]).isEmpty {
             discardPendingLearning()
             finishComposition(client: client)
@@ -144,6 +171,15 @@ final class BimInputController: IMKInputController {
 
     override func menu() -> NSMenu! {
         let menu = NSMenu()
+        let lookupItem = NSMenuItem(
+            title: "查找 bim 编码...",
+            action: #selector(showCharacterLookup),
+            keyEquivalent: ""
+        )
+        lookupItem.target = self
+        menu.addItem(lookupItem)
+        menu.addItem(.separator())
+
         let settingsItem = NSMenuItem(
             title: "bim 设置...",
             action: #selector(showBimSettings),
@@ -160,6 +196,17 @@ final class BimInputController: IMKInputController {
 
     @objc private func showBimSettings() {
         (NSApp.delegate as? AppDelegate)?.showSettings()
+    }
+
+    @objc private func showCharacterLookup() {
+        if let client = self.client() {
+            openCharacterLookup(client: client)
+        } else {
+            finalizePendingLearning()
+            engine.reset()
+            hideHints()
+            (NSApp.delegate as? AppDelegate)?.showCharacterLookup()
+        }
     }
 
     @objc private func personalizationDidChange() {
@@ -258,7 +305,7 @@ final class BimInputController: IMKInputController {
         })
         let ranked = PersonalizationStore.shared.predictions(
             after: context,
-            table: sharedTable,
+            table: AppDelegate.encodingTable,
             restrictedTo: Set(keys.keys)
         )
         let hints = ranked.compactMap { prediction in
@@ -312,14 +359,24 @@ final class BimInputController: IMKInputController {
         after context: String,
         commitGeneration: UInt64
     ) {
-        guard isSessionActive, hintGeneration == commitGeneration else { return }
-        let predictions = PersonalizationStore.shared.predictions(after: context, table: sharedTable)
+        guard
+            isSessionActive,
+            !isLookupClient,
+            hintGeneration == commitGeneration
+        else {
+            return
+        }
+        let predictions = PersonalizationStore.shared.predictions(
+            after: context,
+            table: AppDelegate.encodingTable
+        )
         guard !predictions.isEmpty else { return }
 
         DispatchQueue.main.async { [weak self] in
             guard
                 let self,
                 self.isSessionActive,
+                !self.isLookupClient,
                 self.hintGeneration == commitGeneration,
                 self.engine.state == .initial,
                 PersonalizationSettings.isEnabled,
@@ -337,7 +394,11 @@ final class BimInputController: IMKInputController {
     }
 
     private func recordPendingLearning(_ character: String, after context: String?) {
-        guard PersonalizationSettings.isEnabled, let context else {
+        guard
+            !isLookupClient,
+            PersonalizationSettings.isEnabled,
+            let context
+        else {
             discardPendingLearning()
             return
         }
@@ -396,7 +457,13 @@ final class BimInputController: IMKInputController {
 
     private func finalizePendingLearning() {
         defer { discardPendingLearning() }
-        guard PersonalizationSettings.isEnabled, !pendingLearningText.isEmpty else { return }
+        guard
+            !isLookupClient,
+            PersonalizationSettings.isEnabled,
+            !pendingLearningText.isEmpty
+        else {
+            return
+        }
         PersonalizationStore.shared.learn(
             finalizedText: pendingLearningText,
             after: pendingLearningPrefix
@@ -413,7 +480,7 @@ final class BimInputController: IMKInputController {
     }
 
     private func trailingContext(_ text: String) -> String {
-        String(text.suffix(2))
+        String(text.suffix(PersonalLanguageModel.maximumContextLength))
     }
 
     private func precedingHanContext(client: IMKTextInput) -> String? {
@@ -430,19 +497,27 @@ final class BimInputController: IMKInputController {
 
         var location = insertionLocation
         var context = ""
-        for _ in 0..<2 where location > 0 {
+        for _ in 0..<PersonalLanguageModel.maximumContextLength where location > 0 {
             let range = NSRange(location: location - 1, length: 1)
             guard let substring = client.attributedSubstring(from: range) else {
                 return context.isEmpty ? nil : context
             }
             let character = substring.string
-            guard character.utf16.count == 1, sharedTable.encoding[character] != nil else {
+            guard character.utf16.count == 1,
+                  AppDelegate.encodingTable.encoding[character] != nil else {
                 break
             }
             context = character + context
             location -= 1
         }
         return context
+    }
+
+    private func openCharacterLookup(client: IMKTextInput) {
+        reconcilePendingLearning(client: client)
+        finalizePendingLearning()
+        cancelComposition(client: client)
+        (NSApp.delegate as? AppDelegate)?.showCharacterLookup()
     }
 }
 

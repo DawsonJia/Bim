@@ -73,6 +73,15 @@ func candidateFrequencyOrder() {
     #expect(table.candidates3["a'"]?.map(\.char) == ["丙", "丁"])
 }
 
+@Test("Character lookup preserves input order and unsupported characters")
+func characterLookup() {
+    let results = testTable().encodings(for: "甲外丙乙")
+
+    #expect(results.map(\.character) == ["甲", "外", "丙", "乙"])
+    #expect(results.map(\.code) == ["az", nil, "a'z", "aa"])
+    #expect(testTable().encodings(for: "").isEmpty)
+}
+
 @Test("Production candidate hints expose the actual next key")
 func productionCandidateKeys() {
     #expect(productionTable.candidates2["d"]?.prefix(5).map { "\($0.secondKey) -> \($0.char)" } == [

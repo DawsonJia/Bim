@@ -30,6 +30,12 @@
     <string>me.dawnera.inputmethod.bim</string>
     <key>TISIntendedLanguage</key>
     <string>zh-Hans</string>
+    <key>TICapsLockLanguageSwitchCapable</key>
+    <true/>
+    <key>tsInputMethodCharacterRepertoireKey</key>
+    <array>
+        <string>Hans</string>
+    </array>
     <key>tsInputMethodIconFileKey</key>
     <string>BimInputIcon.tiff</string>
     <key>LSUIElement</key>
@@ -46,6 +52,8 @@
                 <string>me.dawnera.inputmethod.bim.Chinese</string>
                 <key>TISIntendedLanguage</key>
                 <string>zh-Hans</string>
+                <key>TICapsLockLanguageSwitchCapable</key>
+                <true/>
                 <key>TISIconLabels</key>
                 <dict>
                     <key>Primary</key>
@@ -56,7 +64,11 @@
                 <key>tsInputModePrimaryInScriptKey</key>
                 <true/>
                 <key>tsInputModeScriptKey</key>
-                <string>smUnicodeScript</string>
+                <string>smSimpChinese</string>
+                <key>tsInputModeCharacterRepertoireKey</key>
+                <array>
+                    <string>Hans</string>
+                </array>
                 <key>tsInputModeMenuIconFileKey</key>
                 <string>BimInputIcon.tiff</string>
             </dict>
