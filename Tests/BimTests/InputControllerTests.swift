@@ -104,12 +104,12 @@ import Testing
     @Test func aPauseShowsTheKeysAndTheyFollowTheCode() async throws {
         type("v")
         try await Task.sleep(for: .milliseconds(200))
-        guard case .completions(let two) = InputController.panel.content else { Issue.record("no hint"); return }
+        guard case .hint(.completions(let two)) = InputController.panel.content else { Issue.record("no hint"); return }
         #expect(two["j"] == "站")
         InputController.hesitation = 10
         type(";")
         try await Task.sleep(for: .milliseconds(50))
-        guard case .completions(let three) = InputController.panel.content else { Issue.record("no hint"); return }
+        guard case .hint(.completions(let three)) = InputController.panel.content else { Issue.record("no hint"); return }
         #expect(three["j"] != "站")
         type("j")
         try await Task.sleep(for: .milliseconds(50))
@@ -119,7 +119,7 @@ import Testing
     @Test func aPauseAfterACharacterShowsWhatMayFollow() async throws {
         type("ui")
         try await Task.sleep(for: .milliseconds(200))
-        guard case .entries(let entries) = InputController.panel.content else { Issue.record("no hint"); return }
+        guard case .hint(.next(let entries)) = InputController.panel.content else { Issue.record("no hint"); return }
         #expect(entries.count == 10)
         controller.deactivateServer(client)
         #expect(InputController.panel.content == nil)
@@ -134,19 +134,37 @@ import Testing
 
     @Test func lookingUpACodeLeavesTheDocumentAlone() async throws {
         Preferences.shared.showsHints = false
-        type("ni")
+        client.type("甲原文乙")
+        client.resetCalls()
         #expect(press("\u{2}", code: kVK_ANSI_B, flags: [.control, .shift]))
         try await Task.sleep(for: .milliseconds(50))
-        guard case .notice = InputController.panel.content else { Issue.record("no prompt"); return }
-        type("zhan")
-        #expect(client.marked == "zhan")
+        #expect(InputController.panel.content == .hint(.lookup("", [])))
+        type("zhx")
+        #expect(press("\u{8}", code: kVK_Delete))
         try await Task.sleep(for: .milliseconds(50))
-        guard case .entries(let entries) = InputController.panel.content else { Issue.record("no codes"); return }
+        #expect(InputController.panel.content == .hint(.lookup("zh", [])))
+        type("an")
+        #expect(client.marked.isEmpty)
+        try await Task.sleep(for: .milliseconds(50))
+        guard case .hint(.lookup("zhan", let entries)) = InputController.panel.content else {
+            Issue.record("no codes")
+            return
+        }
         #expect(entries.first?.character == "站")
         #expect(press("\u{1b}", code: kVK_Escape))
         try await Task.sleep(for: .milliseconds(50))
         #expect(InputController.panel.content == nil)
-        #expect(client.visibleText == "你")
+        #expect(client.visibleText == "甲原文乙")
+        // Even a temporary marked string would replace a selection in the host.
+        #expect(client.calls.allSatisfy { $0 == "attributes" })
+    }
+
+    @Test func changingPunctuationEndsLookup() {
+        #expect(press("\u{2}", code: kVK_ANSI_B, flags: [.control, .shift]))
+        type("zhan")
+        #expect(press(".", code: kVK_ANSI_Period, flags: .control))
+        type("ni.")
+        #expect(client.visibleText == "你。")
     }
 
     // MARK: Shift

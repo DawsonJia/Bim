@@ -103,6 +103,7 @@ final class InputController: IMKInputController {
     }
 
     @objc private func togglePunctuation() {
+        if session.isLookingUp { _ = session.toggleLookup() }
         Preferences.shared.usesFullWidthPunctuation.toggle()
         session.usesFullWidthPunctuation = Preferences.shared.usesFullWidthPunctuation
         if let client = client() {
@@ -184,21 +185,22 @@ final class InputController: IMKInputController {
             }
             return
         }
-        switch session.hint {
-        case .lookup(let entries):
-            show(entries.isEmpty ? .notice("查编码: 输入全拼, Esc 退出") : .entries(entries), in: client)
-        case .completions(let completions) where Preferences.shared.showsHints:
-            if case .completions = Self.panel.content {
+        guard let hint = session.hint else { return hidePanel() }
+        switch hint {
+        case .lookup:
+            show(.hint(hint), in: client)
+        case .completions where Preferences.shared.showsHints:
+            if case .hint(.completions) = Self.panel.content {
                 // Someone who is already looking at the keys should not see the old ones.
-                show(.completions(completions), in: client)
+                show(.hint(hint), in: client)
             } else {
                 hidePanel()
-                after(Self.hesitation) { $0.show(.completions(completions), in: client) }
+                after(Self.hesitation) { $0.show(.hint(hint), in: client) }
             }
-        case .next(let entries) where Preferences.shared.showsHints:
+        case .next where Preferences.shared.showsHints:
             hidePanel()
             after(Self.hesitation) { controller in
-                controller.show(.entries(entries), in: client)
+                controller.show(.hint(hint), in: client)
                 controller.after(Self.nextCharactersDuration) { $0.hidePanel() }
             }
         default:

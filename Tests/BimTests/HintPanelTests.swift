@@ -27,9 +27,18 @@ import Testing
     @Test func theLongestLookupFitsOnASmallScreen() {
         let table = InputControllerTests.preferences().table
         let view = HintView()
-        view.content = .entries(table.entries(readAs: "yi"))
+        view.content = .hint(.lookup("yi", table.entries(readAs: "yi")))
         #expect(view.fittingSize.width <= 640)
         #expect(view.fittingSize.height > 100)
         #expect(view.fittingSize.height < 400)
+    }
+
+    @Test func lookupShowsTheQueryEvenBeforeItMatches() {
+        let view = HintView()
+        view.content = .hint(.lookup("zh", []))
+        #expect(view.accessibilityLabel()?.contains("zh") == true)
+        #expect(view.fittingSize.height > 20)
+        view.content = .hint(.lookup(String(repeating: "w", count: 100), []))
+        #expect(view.fittingSize.width <= 640)
     }
 }

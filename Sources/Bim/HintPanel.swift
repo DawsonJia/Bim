@@ -4,9 +4,7 @@ import BimEngine
 /// The one floating panel. It never takes focus and never reacts to the mouse.
 final class HintPanel {
     enum Content: Equatable {
-        /// Last letter -> the character it completes.
-        case completions([Character: Character])
-        case entries([EncodingTable.Entry])
+        case hint(Session.Hint)
         case notice(String)
     }
 
@@ -96,8 +94,13 @@ final class HintView: NSView {
     private func layOut() {
         pieces = []
         switch content {
-        case .completions(let completions): layOutKeyboard(completions)
-        case .entries(let entries): layOutInLines(entries.map(Self.label))
+        case .hint(.completions(let completions)): layOutKeyboard(completions)
+        case .hint(.next(let entries)): layOutInLines(entries.map(Self.label))
+        case .hint(.lookup(let query, let entries)):
+            let visible = query.count > 24 ? "..." + String(query.suffix(24)) : query
+            let text = query.isEmpty ? "输入全拼" : visible
+            let heading = Self.styled("查编码   \(text)     Esc 退出", .labelColor, 15)
+            layOutInLines(entries.map(Self.label), heading: heading)
         case .notice(let text): layOutInLines([Self.styled(text, .labelColor, 17)])
         }
         setAccessibilityLabel(pieces.map(\.text.string).joined(separator: ", "))
@@ -116,7 +119,14 @@ final class HintView: NSView {
     }
 
     /// Left to right in even columns, wrapping when a line is full.
-    private func layOutInLines(_ items: [NSAttributedString]) {
+    private func layOutInLines(_ items: [NSAttributedString], heading: NSAttributedString? = nil) {
+        var top = Self.margin.height
+        var width: CGFloat = 0
+        if let heading {
+            pieces.append(Piece(text: heading, origin: NSPoint(x: Self.margin.width, y: top)))
+            width = ceil(heading.size().width)
+            top += ceil(heading.size().height) + (items.isEmpty ? 0 : 6)
+        }
         let sizes = items.map { $0.size() }
         let cell = NSSize(
             width: ceil(sizes.map(\.width).max() ?? 0) + 14, height: ceil(sizes.map(\.height).max() ?? 0) + 4)
@@ -124,13 +134,13 @@ final class HintView: NSView {
         for (index, item) in items.enumerated() {
             pieces.append(Piece(text: item, origin: NSPoint(
                 x: Self.margin.width + CGFloat(index % columns) * cell.width,
-                y: Self.margin.height + CGFloat(index / columns) * cell.height
+                y: top + CGFloat(index / columns) * cell.height
             )))
         }
         let lines = (items.count + columns - 1) / columns
         size = NSSize(
-            width: CGFloat(columns) * cell.width - 14 + Self.margin.width * 2,
-            height: CGFloat(lines) * cell.height - 4 + Self.margin.height * 2)
+            width: max(width, CGFloat(columns) * cell.width - 14) + Self.margin.width * 2,
+            height: top + max(0, CGFloat(lines) * cell.height - 4) + Self.margin.height)
     }
 
     /// Every character is where the finger goes, so the panel teaches the movement.

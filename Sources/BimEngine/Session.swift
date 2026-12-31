@@ -23,8 +23,8 @@ public struct Session: Sendable {
         case completions([Character: Character])
         /// Likely next characters.
         case next([EncodingTable.Entry])
-        /// Characters with the reading that is being looked up. Empty until the reading is complete.
-        case lookup([EncodingTable.Entry])
+        /// The panel shows the query even before it matches a reading.
+        case lookup(String, [EncodingTable.Entry])
     }
 
     private enum Mode {
@@ -35,9 +35,10 @@ public struct Session: Sendable {
         case latin
     }
 
-    /// An incomplete code, or the pinyin that is being looked up.
+    /// Only incomplete codes belong in the client's marked text.
     public private(set) var pending = ""
-    public private(set) var isLookingUp = false
+    private var lookup: String?
+    public var isLookingUp: Bool { lookup != nil }
     public var usesFullWidthPunctuation = false
 
     private let table: EncodingTable
@@ -59,7 +60,7 @@ public struct Session: Sendable {
     }
 
     public var hint: Hint? {
-        if isLookingUp { return .lookup(table.entries(readAs: pending)) }
+        if let lookup { return .lookup(lookup, table.entries(readAs: lookup)) }
         if !pending.isEmpty { return .completions(table.completions(of: pending)) }
         let entries = nextCharacters.following(context).compactMap(table.entry)
         return entries.isEmpty ? nil : .next(entries)
@@ -97,8 +98,9 @@ public struct Session: Sendable {
     /// Starts or stops looking up codes by pinyin. Returns the text to insert.
     public mutating func toggleLookup() -> String {
         let starts = !isLookingUp
-        defer { isLookingUp = starts }
-        return takePending()
+        let text = takePending()
+        if starts { lookup = "" }
+        return text
     }
 
     /// The text field lost focus or the app asked for the composition to end.
@@ -114,19 +116,19 @@ public struct Session: Sendable {
         defer {
             pending = ""
             context = ""
-            isLookingUp = false
+            lookup = nil
         }
-        return isLookingUp ? "" : pending
+        return pending
     }
 
     private mutating func lookUp(_ key: Key) -> Response {
         switch key {
         case .character(let character) where character.isCodeLetter:
-            pending.append(character)
-        case .delete where !pending.isEmpty:
-            pending.removeLast()
+            lookup?.append(character)
+        case .delete where lookup?.isEmpty == false:
+            lookup?.removeLast()
         default:
-            _ = takePending()
+            lookup = nil
         }
         return Response(isHandled: key != .other)
     }
