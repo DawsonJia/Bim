@@ -20,7 +20,10 @@ final class Preferences: ObservableObject {
     private let defaults: UserDefaults
 
     init(resources: URL, defaults: UserDefaults) {
-        table = EncodingTable(file: Self.read("table.txt", in: resources))
+        guard let table = EncodingTable(file: Self.read("table.txt", in: resources)) else {
+            fatalError("Invalid table.txt. Every valid code must have its own character and readings.")
+        }
+        self.table = table
         nextCharacters = NextCharacters(file: Self.read("next.txt", in: resources))
         defaults.register(defaults: ["usesFullWidthPunctuation": false, "showsHints": true])
         self.defaults = defaults

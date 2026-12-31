@@ -21,19 +21,31 @@ public struct EncodingTable: Sendable {
     private var alsoReadAs: [Substring: [Entry]] = [:]
 
     /// Reads Resources/table.txt: character, code and readings, both in order of frequency.
-    public init(file: Data) {
+    public init?(file: Data) {
         for line in String(decoding: file, as: UTF8.self).split(separator: "\n") {
-            let fields = line.split(separator: "\t")
-            let entry = Entry(character: Character(String(fields[0])), code: String(fields[1]))
+            let fields = line.split(separator: "\t", omittingEmptySubsequences: false)
+            guard fields.count == 3, fields[0].unicodeScalars.count == 1,
+                  let scalar = fields[0].unicodeScalars.first, scalar.properties.isUnifiedIdeograph,
+                  Self.isCode(fields[1]) else { return nil }
+            let readings = fields[2].split(separator: " ")
+            guard let first = readings.first,
+                  readings.allSatisfy({ $0.allSatisfy(\.isCodeLetter) }) else { return nil }
+
+            let entry = Entry(character: Character(scalar), code: String(fields[1]))
+            guard characters[entry.code] == nil, codes[entry.character] == nil else { return nil }
             characters[entry.code] = entry.character
             codes[entry.character] = entry.code
-            let readings = fields[2].split(separator: " ")
-            usuallyReadAs[readings[0], default: []].append(entry)
+            usuallyReadAs[first, default: []].append(entry)
             for reading in readings.dropFirst() { alsoReadAs[reading, default: []].append(entry) }
         }
-        precondition(
-            characters.count == Self.capacity && codes.count == Self.capacity,
-            "the table must assign every code to a different character")
+        // Each code is valid and unique, so a full table covers every possible keystroke sequence.
+        guard characters.count == Self.capacity else { return nil }
+    }
+
+    private static func isCode(_ code: Substring) -> Bool {
+        let keys = Array(code)
+        guard keys.count == 2 || (keys.count == 3 && controls.contains(keys[1])) else { return false }
+        return keys[0].isCodeLetter && keys[keys.count - 1].isCodeLetter
     }
 
     /// Nil while the code is incomplete.
@@ -55,5 +67,11 @@ public struct EncodingTable: Sendable {
     /// Everything read this way in plain pinyin, most frequent first, rare readings last.
     func entries(readAs pinyin: String) -> [Entry] {
         usuallyReadAs[Substring(pinyin), default: []] + alsoReadAs[Substring(pinyin), default: []]
+    }
+}
+
+extension Character {
+    var isCodeLetter: Bool {
+        asciiValue.map { (UInt8(ascii: "a")...UInt8(ascii: "z")).contains($0) } ?? false
     }
 }

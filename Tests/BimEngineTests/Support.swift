@@ -8,7 +8,7 @@ private func resource(_ name: String) -> Data {
 
 // The data that ships, so tests describe what a user really gets.
 let tableFile = resource("table.txt")
-let shippedTable = EncodingTable(file: tableFile)
+let shippedTable = EncodingTable(file: tableFile)!
 let shippedNextCharacters = NextCharacters(file: resource("next.txt"))
 
 /// A text field that applies what the session decides, the way an app does.

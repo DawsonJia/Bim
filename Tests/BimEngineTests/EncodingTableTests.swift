@@ -1,4 +1,5 @@
 @testable import BimEngine
+import Foundation
 import Testing
 
 @Suite struct EncodingTableTests {
@@ -17,6 +18,20 @@ import Testing
         #expect(Set(rows.map { $0[1] }) == codes)
         #expect(Set(rows.map { $0[0] }).count == 4056)
         #expect(codes.allSatisfy { shippedTable.entry(for: shippedTable.character(for: $0)!)?.code == $0 })
+    }
+
+    @Test(arguments: [
+        "你\tn1\tni", "你\tNi\tni", "你\tn/i\tni", "你\tn\tni", "你\tn;;i\tni",
+        "你\tde\tni", "的\tni\tni", "你我\tni\tni", "你\tni\t", "你\tni", "",
+    ])
+    func rejectsInvalidRowsEvenWhenTheTableLooksFull(replacement: String) {
+        let text = String(decoding: tableFile, as: UTF8.self)
+            .replacingOccurrences(of: "你\tni\tni\n", with: replacement + "\n")
+        #expect(EncodingTable(file: Data(text.utf8)) == nil)
+    }
+
+    @Test func rejectsAnExtraDuplicateRow() {
+        #expect(EncodingTable(file: tableFile + Data("你\tni\tni\n".utf8)) == nil)
     }
 
     @Test func aTwoKeyCodeThatSpellsASyllableIsReadThatWay() {

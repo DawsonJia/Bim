@@ -121,7 +121,7 @@ public struct Session: Sendable {
 
     private mutating func lookUp(_ key: Key) -> Response {
         switch key {
-        case .character(let character) where character.isLowercaseLetter:
+        case .character(let character) where character.isCodeLetter:
             pending.append(character)
         case .delete where !pending.isEmpty:
             pending.removeLast()
@@ -138,7 +138,7 @@ public struct Session: Sendable {
         if mode == .latinWord && " ,;!?()\"".contains(character) { mode = .chinese }
         if mode != .chinese { return Response(isHandled: false) }
 
-        if character.isLowercaseLetter || (pending.count == 1 && EncodingTable.controls.contains(character)) {
+        if character.isCodeLetter || (pending.count == 1 && EncodingTable.controls.contains(character)) {
             pending.append(character)
             guard let completed = table.character(for: pending) else { return Response(isHandled: true) }
             pending = ""
@@ -157,11 +157,5 @@ public struct Session: Sendable {
             return Response(insertion: text + converted, isHandled: true)
         }
         return Response(insertion: text, isHandled: false)
-    }
-}
-
-private extension Character {
-    var isLowercaseLetter: Bool {
-        asciiValue.map { (UInt8(ascii: "a")...UInt8(ascii: "z")).contains($0) } ?? false
     }
 }
