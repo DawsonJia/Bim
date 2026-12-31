@@ -34,6 +34,24 @@ import Testing
         #expect(EncodingTable(file: tableFile + Data("你\tni\tni\n".utf8)) == nil)
     }
 
+    @Test(arguments: [false, true])
+    func everyCodeCommitsOnItsLastKey(fullWidth: Bool) {
+        var session = Session(table: shippedTable, nextCharacters: shippedNextCharacters)
+        session.usesFullWidthPunctuation = fullWidth
+        for row in rows {
+            let code = row[1]
+            for (index, key) in code.enumerated() {
+                let response = session.press(.character(key))
+                let expected = index + 1 == code.count ? row[0] : ""
+                guard response.isHandled, response.insertion == expected else {
+                    Issue.record("Unexpected response for \(code) at key \(index + 1): \(response)")
+                    return
+                }
+            }
+        }
+        #expect(session.pending.isEmpty)
+    }
+
     @Test func aTwoKeyCodeThatSpellsASyllableIsReadThatWay() {
         for (code, reading) in [
             ("de", "de"), ("ha", "ha"), ("he", "he"), ("vj", "zhan"), ("uh", "shang"), ("ah", "ang"), ("er", "er"),

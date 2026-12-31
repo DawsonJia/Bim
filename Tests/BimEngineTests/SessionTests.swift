@@ -190,6 +190,56 @@ import Testing
         #expect(Typist.result(of: "3.14, 12:30.", fullWidth: true) == "3.14, 12:30.")
     }
 
+    @Test(arguments: ["\"", "'"])
+    func backspaceRestoresBothSidesOfAQuote(quote: String) {
+        var typist = Typist()
+        typist.session.usesFullWidthPunctuation = true
+        typist.type(quote)
+        typist.press(.delete)
+        typist.type(quote + "ta" + quote)
+        typist.press(.delete)
+        typist.type(quote)
+        #expect(typist.document == (quote == "\"" ? "“他”" : "‘他’"))
+    }
+
+    @Test func editingACodeDoesNotChangeThePrecedingDigit() {
+        var typist = Typist()
+        typist.session.usesFullWidthPunctuation = true
+        typist.type("3h;")
+        typist.press(.delete)
+        typist.press(.delete)
+        typist.type(".14h")
+        typist.press(.escape)
+        typist.type(", 12h;")
+        typist.press(.return)
+        typist.type(":")
+        #expect(typist.document == "3.14, 12h;：")
+    }
+
+    @Test func backspaceRestoresTheDigitBeforeADeletedCharacter() {
+        var typist = Typist()
+        typist.session.usesFullWidthPunctuation = true
+        typist.type("129")
+        typist.press(.delete)
+        typist.type(":30ta")
+        typist.press(.delete)
+        typist.type(".")
+        #expect(typist.document == "12:30.")
+    }
+
+    @Test func punctuationTracksDocumentCharactersAcrossTwoBackspaces() {
+        var typist = Typist()
+        typist.session.usesFullWidthPunctuation = true
+        typist.type("3ta\"")
+        typist.press(.delete)
+        typist.press(.delete)
+        typist.type(".14\"")
+        #expect(typist.document == "3.14“")
+        typist.press(.other)
+        typist.type(".\"")
+        #expect(typist.document == "3.14“。“")
+    }
+
     // MARK: English
 
     @Test func aCapitalLetterStartsAnEnglishWord() {

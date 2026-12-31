@@ -45,7 +45,6 @@ public struct Session: Sendable {
     private let nextCharacters: NextCharacters
     private var mode = Mode.chinese
     private var punctuation = Punctuation()
-    private var followsDigit = false
     /// The last characters typed without a break. bim never reads the document itself.
     private var context = ""
 
@@ -69,11 +68,9 @@ public struct Session: Sendable {
     public mutating func press(_ key: Key) -> Response {
         if isLookingUp { return lookUp(key) }
         if case .character(let character) = key { return type(character) }
-        followsDigit = false
-        if mode == .latinWord && key != .delete { mode = .chinese }
-
         switch key {
         case .delete where pending.isEmpty:
+            punctuation.deleteBackward()
             _ = context.popLast()
             return Response(isHandled: false)
         case .delete:
@@ -85,7 +82,7 @@ public struct Session: Sendable {
         case .return where !pending.isEmpty:
             return Response(insertion: takePending(), isHandled: true)
         default:
-            return Response(insertion: takePending(), isHandled: false)
+            return Response(insertion: finish(), isHandled: false)
         }
     }
 
@@ -106,13 +103,13 @@ public struct Session: Sendable {
     /// The text field lost focus or the app asked for the composition to end.
     public mutating func finish() -> String {
         if mode == .latinWord { mode = .chinese }
-        followsDigit = false
-        punctuation = Punctuation()
+        defer { punctuation = Punctuation() }
         return takePending()
     }
 
     /// An interrupted code stays in the text as typed. An interrupted lookup leaves no trace.
     private mutating func takePending() -> String {
+        for character in pending { punctuation.inserted(character) }
         defer {
             pending = ""
             context = ""
@@ -127,37 +124,37 @@ public struct Session: Sendable {
             lookup?.append(character)
         case .delete where lookup?.isEmpty == false:
             lookup?.removeLast()
+        case .other:
+            return Response(insertion: finish(), isHandled: false)
         default:
             lookup = nil
         }
-        return Response(isHandled: key != .other)
+        return Response(isHandled: true)
     }
 
     private mutating func type(_ character: Character) -> Response {
-        let followedDigit = followsDigit
-        followsDigit = false
-
         if mode == .latinWord && " ,;!?()\"".contains(character) { mode = .chinese }
-        if mode != .chinese { return Response(isHandled: false) }
+        if mode != .chinese {
+            punctuation.inserted(character)
+            return Response(isHandled: false)
+        }
 
         if character.isCodeLetter || (pending.count == 1 && EncodingTable.controls.contains(character)) {
             pending.append(character)
             guard let completed = table.character(for: pending) else { return Response(isHandled: true) }
             pending = ""
+            punctuation.inserted(completed)
             context = String((context + String(completed)).suffix(NextCharacters.maximumContext))
             return Response(insertion: String(completed), isHandled: true)
         }
 
         let text = takePending()
-        if character.isASCII && character.isLetter {
-            mode = .latinWord
-            return Response(insertion: text, isHandled: false)
-        }
-        followsDigit = character.isASCII && character.isNumber
-        let staysHalfWidth = !usesFullWidthPunctuation || (followedDigit && ".,:".contains(character))
-        if !staysHalfWidth, let converted = punctuation.convert(character) {
+        if character.isASCII && character.isLetter { mode = .latinWord }
+        if usesFullWidthPunctuation, let converted = punctuation.convert(character) {
+            for output in converted { punctuation.inserted(output) }
             return Response(insertion: text + converted, isHandled: true)
         }
+        punctuation.inserted(character)
         return Response(insertion: text, isHandled: false)
     }
 }
