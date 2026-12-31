@@ -10,6 +10,7 @@ import InputMethodKit
 @objc(BimInputController)
 final class InputController: IMKInputController {
     static let panel = HintPanel()
+    private static weak var active: InputController?
     /// Whoever types without a pause knows the code and never sees a hint.
     static var hesitation: TimeInterval = 0.4
     private static let nextCharactersDuration: TimeInterval = 3
@@ -23,10 +24,8 @@ final class InputController: IMKInputController {
     /// Where the current code starts on screen.
     private var caret: NSRect?
     private var shiftPressedAt: TimeInterval?
-    /// Shown instead of a hint for a moment, or until the next key.
-    private var notice: String?
-    private var panelTimer: Timer?
-    private var isPanelRefreshScheduled = false
+    /// The next refresh, delayed hint or dismissal. A new event supersedes all three.
+    private var panelWork: DispatchWorkItem?
 
     // MARK: Events
 
@@ -46,39 +45,59 @@ final class InputController: IMKInputController {
         }
 
         shiftPressedAt = nil
-        notice = nil
         guard event.type == .keyDown else {
-            update(client, inserting: session.finish())
+            commitComposition(client)
             return false
         }
         if event.isShortcut(kVK_ANSI_Period, .control) {
-            togglePunctuation()
+            changePunctuation(in: client)
             return true
         }
         if event.isShortcut(kVK_ANSI_B, [.control, .shift]) {
-            update(client, inserting: session.toggleLookup())
+            changeLookup(in: client)
             return true
         }
         let response = session.press(event.sessionKey)
         update(client, inserting: response.insertion)
+        refreshPanelSoon(client)
         return response.isHandled
     }
 
     override func activateServer(_ sender: Any!) {
+        if Self.active !== self {
+            Self.active?.hidePanel()
+            Self.active = self
+        }
         session.usesFullWidthPunctuation = Preferences.shared.usesFullWidthPunctuation
         session.isLatin = Preferences.shared.isLatin
     }
 
     override func deactivateServer(_ sender: Any!) {
         commitComposition(sender)
+        if Self.active === self { Self.active = nil }
     }
 
     override func commitComposition(_ sender: Any!) {
+        endComposition(sender, commit: true)
+    }
+
+    override func cancelComposition() {
+        endComposition(client(), commit: false)
+    }
+
+    override func inputControllerWillClose() {
+        // The client may already be gone. Never schedule another call into it.
+        endComposition(nil, commit: false)
+        if Self.active === self { Self.active = nil }
+        super.inputControllerWillClose()
+    }
+
+    private func endComposition(_ sender: Any?, commit: Bool) {
         shiftPressedAt = nil
-        notice = nil
         let text = session.finish()
-        if let client = sender as? any IMKTextInput { update(client, inserting: text) }
         hidePanel()
+        if let client = sender as? any IMKTextInput { update(client, inserting: commit ? text : "") }
+        markedText = ""
     }
 
     override func hidePalettes() {
@@ -99,16 +118,23 @@ final class InputController: IMKInputController {
     }
 
     @objc private func toggleLookup() {
-        if let client = client() { update(client, inserting: session.toggleLookup()) }
+        if let client = client() { changeLookup(in: client) }
+    }
+
+    private func changeLookup(in client: any IMKTextInput) {
+        update(client, inserting: session.toggleLookup())
+        refreshPanelSoon(client)
     }
 
     @objc private func togglePunctuation() {
+        if let client = client() { changePunctuation(in: client) }
+    }
+
+    private func changePunctuation(in client: any IMKTextInput) {
         if session.isLookingUp { _ = session.toggleLookup() }
         Preferences.shared.usesFullWidthPunctuation.toggle()
         session.usesFullWidthPunctuation = Preferences.shared.usesFullWidthPunctuation
-        if let client = client() {
-            showNotice(session.usesFullWidthPunctuation ? "，。" : ",.", in: client)
-        }
+        refreshPanelSoon(client, notice: session.usesFullWidthPunctuation ? "，。" : ",.")
     }
 
     override func showPreferences(_ sender: Any!) {
@@ -129,7 +155,7 @@ final class InputController: IMKInputController {
     private func toggleLatin(_ client: any IMKTextInput) {
         update(client, inserting: session.toggleLatin())
         Preferences.shared.isLatin = session.isLatin
-        showNotice(session.isLatin ? "英" : "中", in: client)
+        refreshPanelSoon(client, notice: session.isLatin ? "英" : "中")
     }
 
     // MARK: Client
@@ -150,7 +176,6 @@ final class InputController: IMKInputController {
             )
             markedText = text
         }
-        refreshPanelSoon(client)
     }
 
     /// InputMethodKit marks a plain string as selected, and some apps then draw it as a selection.
@@ -165,26 +190,19 @@ final class InputController: IMKInputController {
     // MARK: Panel
 
     /// The panel follows once the app has its answer.
-    private func refreshPanelSoon(_ client: any IMKTextInput) {
-        guard !isPanelRefreshScheduled else { return }
-        isPanelRefreshScheduled = true
-        DispatchQueue.main.async { [self] in
-            isPanelRefreshScheduled = false
-            refreshPanel(client)
+    private func refreshPanelSoon(_ client: any IMKTextInput, notice: String? = nil) {
+        after(0) { controller in
+            if let notice {
+                controller.show(.notice(notice), in: client)
+                controller.after(Self.noticeDuration) { $0.refreshPanel(client) }
+            } else {
+                controller.refreshPanel(client)
+            }
         }
     }
 
     /// Shows what the current state calls for, whatever happened since this was scheduled.
     private func refreshPanel(_ client: any IMKTextInput) {
-        panelTimer?.invalidate()
-        if let notice {
-            show(.notice(notice), in: client)
-            after(Self.noticeDuration) { controller in
-                controller.notice = nil
-                controller.refreshPanel(client)
-            }
-            return
-        }
         guard let hint = session.hint else { return hidePanel() }
         switch hint {
         case .lookup:
@@ -208,15 +226,15 @@ final class InputController: IMKInputController {
         }
     }
 
-    private func showNotice(_ text: String, in client: any IMKTextInput) {
-        notice = text
-        refreshPanelSoon(client)
-    }
-
     private func after(_ delay: TimeInterval, _ action: @escaping (InputController) -> Void) {
-        panelTimer = .scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { if let self { action(self) } }
+        panelWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, Self.active === self else { return }
+            panelWork = nil
+            action(self)
         }
+        panelWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
     private func show(_ content: HintPanel.Content, in client: any IMKTextInput) {
@@ -229,9 +247,10 @@ final class InputController: IMKInputController {
     }
 
     private func hidePanel() {
-        panelTimer?.invalidate()
+        panelWork?.cancel()
+        panelWork = nil
         caret = nil
-        Self.panel.hide()
+        if Self.active === self { Self.panel.hide() }
     }
 }
 

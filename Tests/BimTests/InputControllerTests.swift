@@ -71,6 +71,24 @@ import Testing
         #expect(client.document == "h")
     }
 
+    @Test func cancellingDiscardsTheCodeAndTheMarkedTextCache() {
+        type("h")
+        controller.cancelComposition()
+        client.resetCalls()
+        type("h")
+        #expect(client.calls == ["setMarkedText"])
+        type("c")
+        #expect(client.document == "好")
+    }
+
+    @Test func cancellingAlsoEndsLookup() {
+        #expect(press("\u{2}", code: kVK_ANSI_B, flags: [.control, .shift]))
+        type("zh")
+        controller.cancelComposition()
+        type("ni")
+        #expect(client.visibleText == "你")
+    }
+
     // MARK: Latency
 
     @Test func aKeyOnlyMakesTheCallsThatChangeTheText() {
@@ -130,6 +148,39 @@ import Testing
         type("uiu")
         try await Task.sleep(for: .milliseconds(200))
         #expect(InputController.panel.content == nil)
+    }
+
+    @Test func hidingCancelsAnEnqueuedRefresh() async throws {
+        type("n")
+        controller.hidePalettes()
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(InputController.panel.content == nil)
+        #expect(!client.calls.contains("attributes"))
+        type("i")
+        #expect(client.document == "你")
+    }
+
+    @Test func closingCancelsADelayedHint() async throws {
+        InputController.hesitation = 0.1
+        type("n")
+        try await Task.sleep(for: .milliseconds(30))
+        controller.inputControllerWillClose()
+        try await Task.sleep(for: .milliseconds(160))
+        #expect(InputController.panel.content == nil)
+        #expect(!client.calls.contains("attributes"))
+    }
+
+    @Test func endingAnOldSessionCannotHideTheCurrentLookup() async throws {
+        let next = InputController(server: nil, delegate: nil, client: nil)!
+        let other = FakeClient()
+        next.activateServer(other)
+        let shortcut = keyDown("\u{2}", code: kVK_ANSI_B, flags: [.control, .shift])
+        #expect(next.handle(shortcut, client: other))
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(InputController.panel.content == .hint(.lookup("", [])))
+        controller.deactivateServer(client)
+        #expect(InputController.panel.content == .hint(.lookup("", [])))
+        next.deactivateServer(other)
     }
 
     @Test func lookingUpACodeLeavesTheDocumentAlone() async throws {
