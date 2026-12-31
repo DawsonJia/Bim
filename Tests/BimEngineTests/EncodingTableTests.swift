@@ -1,0 +1,56 @@
+@testable import BimEngine
+import Testing
+
+@Suite struct EncodingTableTests {
+    private let rows = String(decoding: tableFile, as: UTF8.self).split(separator: "\n")
+        .map { $0.split(separator: "\t").map(String.init) }
+
+    @Test func everyCodeOfTheGrammarHasItsOwnCharacter() {
+        var codes: Set<String> = []
+        for first in EncodingTable.letters {
+            for last in EncodingTable.letters {
+                codes.insert("\(first)\(last)")
+                for control in EncodingTable.controls { codes.insert("\(first)\(control)\(last)") }
+            }
+        }
+        #expect(codes.count == 4056)
+        #expect(Set(rows.map { $0[1] }) == codes)
+        #expect(Set(rows.map { $0[0] }).count == 4056)
+        #expect(codes.allSatisfy { shippedTable.entry(for: shippedTable.character(for: $0)!)?.code == $0 })
+    }
+
+    @Test func aTwoKeyCodeThatSpellsASyllableIsReadThatWay() {
+        for (code, reading) in [
+            ("de", "de"), ("ha", "ha"), ("he", "he"), ("vj", "zhan"), ("uh", "shang"), ("ah", "ang"), ("er", "er"),
+            ("ju", "ju"), ("jv", "ju"), ("qu", "qu"), ("qv", "qu"), ("xu", "xu"), ("xv", "xu"),
+        ] {
+            let row = rows.first { $0[1] == code }!
+            #expect(row[2].split(separator: " ").first.map(String.init) == reading, "\(code) is \(row[0])")
+        }
+    }
+
+    @Test func aSyllableGoesToItsMostFrequentCharacter() {
+        #expect(shippedTable.character(for: "ta") == "他")
+        #expect(shippedTable.character(for: "ui") == "是")
+        #expect(shippedTable.character(for: "vj") == "站")
+    }
+
+    @Test func onlySyllablesKeepTwoKeysFromMoreFrequentCharacters() {
+        let firstLong = rows.firstIndex { $0[1].count == 3 }!
+        #expect(firstLong > 400)
+        for row in rows[firstLong...] where row[1].count == 2 {
+            let reading = row[2].split(separator: " ")[0]
+            let rivals = rows[..<firstLong].filter { $0[2].split(separator: " ")[0] == reading }
+            #expect(rivals.isEmpty, "\(row[0]) should not have two keys")
+        }
+    }
+
+    @Test func looksUpEveryHomophoneByPinyin() {
+        let zhan = shippedTable.entries(readAs: "zhan")
+        #expect(zhan.first?.character == "站")
+        #expect(zhan.contains { $0.character == "詹" && $0.code == shippedTable.entry(for: "詹")?.code })
+        #expect(shippedTable.entries(readAs: "hang").contains { $0.character == "行" })
+        #expect(shippedTable.entries(readAs: "xing").contains { $0.character == "行" })
+        #expect(shippedTable.entries(readAs: "zh").isEmpty)
+    }
+}
