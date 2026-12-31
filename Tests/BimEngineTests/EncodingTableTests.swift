@@ -52,5 +52,7 @@ import Testing
         #expect(shippedTable.entries(readAs: "hang").contains { $0.character == "行" })
         #expect(shippedTable.entries(readAs: "xing").contains { $0.character == "行" })
         #expect(shippedTable.entries(readAs: "zh").isEmpty)
+        let yi = shippedTable.entries(readAs: "yi").map(\.character)
+        #expect(yi.firstIndex(of: "蛇")! > yi.firstIndex(of: "漪")!)
     }
 }

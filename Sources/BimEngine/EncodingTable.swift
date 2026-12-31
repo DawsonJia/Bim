@@ -17,16 +17,19 @@ public struct EncodingTable: Sendable {
 
     private var characters: [String: Character] = [:]
     private var codes: [Character: String] = [:]
-    private var homophones: [Substring: [Entry]] = [:]
+    private var usuallyReadAs: [Substring: [Entry]] = [:]
+    private var alsoReadAs: [Substring: [Entry]] = [:]
 
-    /// Reads Resources/table.txt: character, code and readings, most frequent character first.
+    /// Reads Resources/table.txt: character, code and readings, both in order of frequency.
     public init(file: Data) {
         for line in String(decoding: file, as: UTF8.self).split(separator: "\n") {
             let fields = line.split(separator: "\t")
             let entry = Entry(character: Character(String(fields[0])), code: String(fields[1]))
             characters[entry.code] = entry.character
             codes[entry.character] = entry.code
-            for reading in fields[2].split(separator: " ") { homophones[reading, default: []].append(entry) }
+            let readings = fields[2].split(separator: " ")
+            usuallyReadAs[readings[0], default: []].append(entry)
+            for reading in readings.dropFirst() { alsoReadAs[reading, default: []].append(entry) }
         }
         precondition(
             characters.count == Self.capacity && codes.count == Self.capacity,
@@ -49,8 +52,8 @@ public struct EncodingTable: Sendable {
         return completions
     }
 
-    /// Everything read this way in plain pinyin, most frequent first.
+    /// Everything read this way in plain pinyin, most frequent first, rare readings last.
     func entries(readAs pinyin: String) -> [Entry] {
-        homophones[Substring(pinyin)] ?? []
+        usuallyReadAs[Substring(pinyin), default: []] + alsoReadAs[Substring(pinyin), default: []]
     }
 }
