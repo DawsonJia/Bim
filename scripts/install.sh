@@ -10,5 +10,6 @@ mkdir -p "${target:h}"
 rm -rf "$target"
 ditto "$root/.build/bim.app" "$target"
 "$target/Contents/MacOS/bim" --install
-# The input menu keeps the icons it loaded at login. macOS restarts it at once.
-killall TextInputMenuAgent 2>/dev/null || true
+# The input menu, the switcher and the indicator at the caret keep the first icon they loaded.
+# macOS starts them again when they are needed. The indicator does not quit for a plain killall.
+killall -KILL TextInputMenuAgent TextInputSwitcher CursorUIViewService 2>/dev/null || true
