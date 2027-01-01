@@ -91,7 +91,7 @@ EXTRA_CHARACTERS = "诶囧屌艹祂妳牠屄肏槑囍嫑嚒鲶冇嘅卍"
 MINIMUM_READING_SHARE = 0.005
 
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
-CONTROLS = "; ',."  # in the order they are handed out
+CONTROLS = " ;',."  # in the order they are handed out, the thumb's only key first
 RARE_CONTROLS = "/["  # harder to reach, so only for what does not fit without them
 COMMON_CAPACITY = len(LETTERS) ** 2 * (1 + len(CONTROLS))
 CAPACITY = COMMON_CAPACITY + len(LETTERS) ** 2 * len(RARE_CONTROLS)
