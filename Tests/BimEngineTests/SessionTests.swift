@@ -243,17 +243,28 @@ import Testing
         var typist = Typist()
         typist.session.usesFullWidthPunctuation = true
         typist.type("\"ta3")
-        typist.press(.shortcut)
+        typist.press(.shortcut(mayEdit: true))
         typist.press(.delete)
         typist.press(.delete)
         typist.type(".\"")
         #expect(typist.document == "“。”")
         typist.type("\"ta3")
-        typist.press(.shortcut)
+        typist.press(.shortcut(mayEdit: true))
         typist.type(".")
         typist.press(.escape)
         typist.type("\"")
         #expect(typist.document == "“。”“他3。”")
+    }
+
+    @Test(arguments: [Session.Key.shortcut(mayEdit: false), .escape])
+    func aKeyThatLeavesTheTextAloneLetsBackspaceReopenAQuotation(key: Session.Key) {
+        var typist = Typist()
+        typist.session.usesFullWidthPunctuation = true
+        typist.type("\"ta\"")
+        typist.press(key)
+        typist.press(.delete)
+        typist.type("hc\"")
+        #expect(typist.document == "“他好”")
     }
 
     @Test(arguments: [Session.Key.other, .return])
@@ -269,10 +280,10 @@ import Testing
     @Test func aShortcutEndsWhatIsPendingAndReachesTheApp() {
         var typist = Typist()
         typist.type("h")
-        #expect(typist.session.press(.shortcut) == Session.Response(insertion: "h", isHandled: false))
+        #expect(typist.session.press(.shortcut(mayEdit: true)) == Session.Response(insertion: "h", isHandled: false))
         typist.toggleLookup()
         typist.type("zhan")
-        #expect(typist.session.press(.shortcut) == Session.Response(isHandled: false))
+        #expect(typist.session.press(.shortcut(mayEdit: true)) == Session.Response(isHandled: false))
         #expect(!typist.session.isLookingUp)
     }
 

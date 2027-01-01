@@ -260,10 +260,11 @@ private extension NSEvent {
     }
 
     var sessionKey: Session.Key {
-        let isShortcut = !modifierFlags.isDisjoint(with: [.control, .option, .command])
+        let held = modifierFlags.intersection([.control, .option, .command])
+        let isShortcut = !held.isEmpty
         switch Int(keyCode) {
-        case kVK_Delete: return isShortcut ? .shortcut : .delete
-        case kVK_Escape: return isShortcut ? .shortcut : .escape
+        case kVK_Delete: return isShortcut ? .shortcut(mayEdit: true) : .delete
+        case kVK_Escape: return isShortcut ? .shortcut(mayEdit: false) : .escape
         case kVK_Return, kVK_ANSI_KeypadEnter: return isShortcut ? .other : .return
         default: break
         }
@@ -277,6 +278,10 @@ private extension NSEvent {
         else {
             return .other
         }
-        return isShortcut ? .shortcut : .character(character)
+        guard isShortcut else { return .character(character) }
+        let letter = character.lowercased()
+        // Every macOS text field moves the caret with these, and Command-A selects everything.
+        if held.contains(.control) && "abefnpv".contains(letter) || held == .command && letter == "a" { return .other }
+        return .shortcut(mayEdit: held != .command || !"cs".contains(letter))
     }
 }

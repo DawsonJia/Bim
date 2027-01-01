@@ -6,8 +6,9 @@ public struct Session: Sendable {
         case delete
         case escape
         case `return`
-        /// A key held with Command, Control or Option. It belongs to the app, like Save or Copy.
-        case shortcut
+        /// A key held with Command, Control or Option. It belongs to the app, and unless it is known
+        /// to leave the text alone, like Save or Copy, it may edit what was typed.
+        case shortcut(mayEdit: Bool)
         /// Tab, arrows and the like. They belong to the app and move the caret.
         case other
     }
@@ -83,8 +84,10 @@ public struct Session: Sendable {
             return Response(isHandled: true)
         case .return where !pending.isEmpty:
             return Response(insertion: takePending(), isHandled: true)
-        case .shortcut, .escape:
-            return Response(insertion: interrupt(), isHandled: false)
+        case .shortcut(let mayEdit):
+            return Response(insertion: interrupt(mayEdit: mayEdit), isHandled: false)
+        case .escape:
+            return Response(insertion: interrupt(mayEdit: false), isHandled: false)
         default:
             return Response(insertion: finish(), isHandled: false)
         }
@@ -107,13 +110,13 @@ public struct Session: Sendable {
     /// The text field lost focus or the app asked for the composition to end.
     public mutating func finish() -> String {
         defer { punctuation = Punctuation() }
-        return interrupt()
+        return interrupt(mayEdit: true)
     }
 
-    /// The app does something with the text, but the caret most likely stays where it is.
-    private mutating func interrupt() -> String {
+    /// The app does something else, but the caret most likely stays where it is.
+    private mutating func interrupt(mayEdit: Bool) -> String {
         latinWordLength = 0
-        defer { punctuation.forgetText() }
+        defer { if mayEdit { punctuation.forgetText() } }
         return takePending()
     }
 
@@ -134,8 +137,8 @@ public struct Session: Sendable {
             lookup?.append(character)
         case .delete where lookup?.isEmpty == false:
             lookup?.removeLast()
-        case .shortcut:
-            return Response(insertion: interrupt(), isHandled: false)
+        case .shortcut(let mayEdit):
+            return Response(insertion: interrupt(mayEdit: mayEdit), isHandled: false)
         case .other:
             return Response(insertion: finish(), isHandled: false)
         default:

@@ -55,16 +55,32 @@ import Testing
     @Test func onlyKeysThatMoveTheCaretForgetAnOpenQuotation() {
         Preferences.shared.usesFullWidthPunctuation = true
         controller.activateServer(client)
-        for (characters, code, flags, closes) in [
-            ("s", kVK_ANSI_S, .command, true), ("\u{7f}", kVK_Delete, .option, true),
-            ("\u{F702}", kVK_LeftArrow, [], false), ("\u{F702}", kVK_LeftArrow, .command, false),
-            ("\r", kVK_Return, .command, false),
-        ] as [(String, Int, NSEvent.ModifierFlags, Bool)] {
+        for (code, flags, closes) in [
+            (kVK_ANSI_S, .maskCommand, true), (kVK_ANSI_V, .maskCommand, true), (kVK_Delete, .maskAlternate, true),
+            (kVK_ANSI_K, .maskControl, true), (kVK_ANSI_D, .maskControl, true),
+            (kVK_LeftArrow, [], false), (kVK_LeftArrow, .maskCommand, false), (kVK_Return, .maskCommand, false),
+            (kVK_ANSI_A, .maskControl, false), (kVK_ANSI_B, .maskControl, false), (kVK_ANSI_E, .maskControl, false),
+            (kVK_ANSI_F, .maskControl, false), (kVK_ANSI_N, .maskControl, false), (kVK_ANSI_P, .maskControl, false),
+            (kVK_ANSI_A, [.maskControl, .maskShift], false), (kVK_ANSI_A, .maskCommand, false),
+        ] as [(Int, CGEventFlags, Bool)] {
             controller.commitComposition(client)
             type("\"ta")
-            #expect(press(characters, code: code, flags: flags) == false)
+            #expect(controller.handle(systemKeyDown(code, flags), client: client) == false)
             type("\"")
             #expect(client.document.last == (closes ? "”" : "“"), "\(code) \(flags)")
+        }
+    }
+
+    @Test func savingAndCopyingLetBackspaceReopenAQuotation() {
+        Preferences.shared.usesFullWidthPunctuation = true
+        controller.activateServer(client)
+        for code in [kVK_ANSI_S, kVK_ANSI_C] {
+            controller.commitComposition(client)
+            type("\"ta\"")
+            #expect(controller.handle(systemKeyDown(code, .maskCommand), client: client) == false)
+            #expect(press("\u{7f}", code: kVK_Delete) == false)
+            type("hc\"")
+            #expect(client.document.hasSuffix("好”"))
         }
     }
 
@@ -293,6 +309,13 @@ import Testing
         NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil,
             characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: UInt16(code))!
+    }
+
+    /// What macOS itself makes of a key, including what Control and Option do to its characters.
+    private func systemKeyDown(_ code: Int, _ flags: CGEventFlags) -> NSEvent {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(code), keyDown: true)!
+        event.flags = flags
+        return NSEvent(cgEvent: event)!
     }
 
     private func tapShift(for duration: TimeInterval) {
