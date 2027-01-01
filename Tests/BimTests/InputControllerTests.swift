@@ -52,6 +52,22 @@ import Testing
         #expect(client.document == "hh")
     }
 
+    @Test func onlyKeysThatMoveTheCaretForgetAnOpenQuotation() {
+        Preferences.shared.usesFullWidthPunctuation = true
+        controller.activateServer(client)
+        for (characters, code, flags, closes) in [
+            ("s", kVK_ANSI_S, .command, true), ("\u{7f}", kVK_Delete, .option, true),
+            ("\u{F702}", kVK_LeftArrow, [], false), ("\u{F702}", kVK_LeftArrow, .command, false),
+            ("\r", kVK_Return, .command, false),
+        ] as [(String, Int, NSEvent.ModifierFlags, Bool)] {
+            controller.commitComposition(client)
+            type("\"ta")
+            #expect(press(characters, code: code, flags: flags) == false)
+            type("\"")
+            #expect(client.document.last == (closes ? "”" : "“"), "\(code) \(flags)")
+        }
+    }
+
     @Test func clickingElsewhereEndsTheCode() {
         type("h;")
         let click = NSEvent.mouseEvent(

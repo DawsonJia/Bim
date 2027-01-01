@@ -24,7 +24,7 @@ struct Typist {
         case .character(let character): document.append(character)
         case .delete: _ = document.popLast()
         case .return: document += "\n"
-        case .escape, .other: break
+        case .escape, .shortcut, .other: break
         }
     }
 

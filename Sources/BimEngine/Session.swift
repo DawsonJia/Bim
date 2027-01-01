@@ -6,7 +6,9 @@ public struct Session: Sendable {
         case delete
         case escape
         case `return`
-        /// Tab, arrows and shortcuts: they belong to the app.
+        /// A key held with Command, Control or Option. It belongs to the app, like Save or Copy.
+        case shortcut
+        /// Tab, arrows and the like. They belong to the app and move the caret.
         case other
     }
 
@@ -27,14 +29,6 @@ public struct Session: Sendable {
         case lookup(String, [EncodingTable.Entry])
     }
 
-    private enum Mode {
-        case chinese
-        /// An English word that began with a capital letter. It ends where the word ends.
-        case latinWord
-        /// English until Shift is tapped again.
-        case latin
-    }
-
     /// Only incomplete codes belong in the client's marked text.
     public private(set) var pending = ""
     private var lookup: String?
@@ -43,7 +37,11 @@ public struct Session: Sendable {
 
     private let table: EncodingTable
     private let nextCharacters: NextCharacters
-    private var mode = Mode.chinese
+    /// English until Shift is tapped again.
+    private var staysLatin = false
+    /// An English word that began with a capital letter. It ends where the word ends, or once all
+    /// of it is deleted.
+    private var latinWordLength = 0
     private var punctuation = Punctuation()
     /// The last characters typed without a break. bim never reads the document itself.
     private var context = ""
@@ -54,8 +52,11 @@ public struct Session: Sendable {
     }
 
     public var isLatin: Bool {
-        get { mode != .chinese }
-        set { mode = newValue ? .latin : .chinese }
+        get { staysLatin || latinWordLength > 0 }
+        set {
+            staysLatin = newValue
+            latinWordLength = 0
+        }
     }
 
     public var hint: Hint? {
@@ -72,6 +73,7 @@ public struct Session: Sendable {
         case .delete where pending.isEmpty:
             punctuation.deleteBackward()
             _ = context.popLast()
+            if latinWordLength > 0 { latinWordLength -= 1 }
             return Response(isHandled: false)
         case .delete:
             pending.removeLast()
@@ -81,6 +83,8 @@ public struct Session: Sendable {
             return Response(isHandled: true)
         case .return where !pending.isEmpty:
             return Response(insertion: takePending(), isHandled: true)
+        case .shortcut, .escape:
+            return Response(insertion: interrupt(), isHandled: false)
         default:
             return Response(insertion: finish(), isHandled: false)
         }
@@ -102,8 +106,14 @@ public struct Session: Sendable {
 
     /// The text field lost focus or the app asked for the composition to end.
     public mutating func finish() -> String {
-        if mode == .latinWord { mode = .chinese }
         defer { punctuation = Punctuation() }
+        return interrupt()
+    }
+
+    /// The app does something with the text, but the caret most likely stays where it is.
+    private mutating func interrupt() -> String {
+        latinWordLength = 0
+        defer { punctuation.forgetText() }
         return takePending()
     }
 
@@ -124,6 +134,8 @@ public struct Session: Sendable {
             lookup?.append(character)
         case .delete where lookup?.isEmpty == false:
             lookup?.removeLast()
+        case .shortcut:
+            return Response(insertion: interrupt(), isHandled: false)
         case .other:
             return Response(insertion: finish(), isHandled: false)
         default:
@@ -133,8 +145,9 @@ public struct Session: Sendable {
     }
 
     private mutating func type(_ character: Character) -> Response {
-        if mode == .latinWord && " ,;!?()\"".contains(character) { mode = .chinese }
-        if mode != .chinese {
+        if " ,;!?()\"".contains(character) { latinWordLength = 0 }
+        if isLatin {
+            if latinWordLength > 0 { latinWordLength += 1 }
             punctuation.inserted(character)
             return Response(isHandled: false)
         }
@@ -149,7 +162,7 @@ public struct Session: Sendable {
         }
 
         let text = takePending()
-        if character.isASCII && character.isLetter { mode = .latinWord }
+        if character.isASCII && character.isLetter { latinWordLength = 1 }
         if usesFullWidthPunctuation, let converted = punctuation.convert(character) {
             for output in converted { punctuation.inserted(output) }
             return Response(insertion: text + converted, isHandled: true)

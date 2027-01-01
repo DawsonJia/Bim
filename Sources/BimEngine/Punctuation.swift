@@ -7,6 +7,7 @@ struct Punctuation: Sendable {
     }
 
     private var state = State()
+    /// The state before each character that is known to precede the caret. Never the text itself.
     private var history: [State] = []
 
     private static let fullWidth: [Character: String] = [
@@ -15,9 +16,7 @@ struct Punctuation: Sendable {
         "^": "……", "_": "——", "$": "￥", "~": "～",
     ]
 
-    /// Keep only the flags before the last two document characters, never the text itself.
     mutating func inserted(_ character: Character) {
-        if history.count == 2 { history.removeFirst() }
         history.append(state)
         state.followsDigit = character.isASCII && character.isNumber
         switch character {
@@ -30,7 +29,13 @@ struct Punctuation: Sendable {
     }
 
     mutating func deleteBackward() {
-        state = history.popLast() ?? State()
+        if let previous = history.popLast() { state = previous } else { state.followsDigit = false }
+    }
+
+    /// The app may have changed the text, but most likely inside the same quotation.
+    mutating func forgetText() {
+        history = []
+        state.followsDigit = false
     }
 
     func convert(_ character: Character) -> String? {

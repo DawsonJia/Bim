@@ -260,21 +260,23 @@ private extension NSEvent {
     }
 
     var sessionKey: Session.Key {
-        guard modifierFlags.isDisjoint(with: [.control, .option, .command]) else { return .other }
+        let isShortcut = !modifierFlags.isDisjoint(with: [.control, .option, .command])
         switch Int(keyCode) {
-        case kVK_Delete: return .delete
-        case kVK_Escape: return .escape
-        case kVK_Return, kVK_ANSI_KeypadEnter: return .return
+        case kVK_Delete: return isShortcut ? .shortcut : .delete
+        case kVK_Escape: return isShortcut ? .shortcut : .escape
+        case kVK_Return, kVK_ANSI_KeypadEnter: return isShortcut ? .other : .return
         default: break
         }
         guard
-            let characters, characters.count == 1, let character = characters.first,
+            // Control turns letters into control characters.
+            let characters = isShortcut ? charactersIgnoringModifiers : characters,
+            characters.count == 1, let character = characters.first,
             let scalar = character.unicodeScalars.first,
             // Control characters, and the private range AppKit uses for arrows and function keys.
             scalar.value >= 0x20, scalar.value != 0x7F, !(0xF700...0xF8FF).contains(scalar.value)
         else {
             return .other
         }
-        return .character(character)
+        return isShortcut ? .shortcut : .character(character)
     }
 }

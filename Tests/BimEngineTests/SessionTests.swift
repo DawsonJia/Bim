@@ -227,6 +227,55 @@ import Testing
         #expect(typist.document == "12:30.")
     }
 
+    @Test(arguments: 0...6)
+    func correctingWordsInsideAQuotationKeepsItOpen(deletions: Int) {
+        var typist = Typist()
+        typist.session.usesFullWidthPunctuation = true
+        typist.type("\"")
+        typist.write("我们今天去吃")
+        for _ in 0..<deletions { typist.press(.delete) }
+        typist.write("好")
+        typist.type("\"")
+        #expect(typist.document == "“" + "我们今天去吃".dropLast(deletions) + "好”")
+    }
+
+    @Test func aShortcutKeepsTheQuotationOpenButNotTheDigit() {
+        var typist = Typist()
+        typist.session.usesFullWidthPunctuation = true
+        typist.type("\"ta3")
+        typist.press(.shortcut)
+        typist.press(.delete)
+        typist.press(.delete)
+        typist.type(".\"")
+        #expect(typist.document == "“。”")
+        typist.type("\"ta3")
+        typist.press(.shortcut)
+        typist.type(".")
+        typist.press(.escape)
+        typist.type("\"")
+        #expect(typist.document == "“。”“他3。”")
+    }
+
+    @Test(arguments: [Session.Key.other, .return])
+    func movingTheCaretForgetsTheQuotation(key: Session.Key) {
+        var typist = Typist()
+        typist.session.usesFullWidthPunctuation = true
+        typist.type("\"ta")
+        typist.press(key)
+        typist.type("\"")
+        #expect(typist.document.last == "“")
+    }
+
+    @Test func aShortcutEndsWhatIsPendingAndReachesTheApp() {
+        var typist = Typist()
+        typist.type("h")
+        #expect(typist.session.press(.shortcut) == Session.Response(insertion: "h", isHandled: false))
+        typist.toggleLookup()
+        typist.type("zhan")
+        #expect(typist.session.press(.shortcut) == Session.Response(isHandled: false))
+        #expect(!typist.session.isLookingUp)
+    }
+
     @Test func punctuationTracksDocumentCharactersAcrossTwoBackspaces() {
         var typist = Typist()
         typist.session.usesFullWidthPunctuation = true
@@ -246,6 +295,24 @@ import Testing
         #expect(Typist.result(of: "ta Swift ta") == "他 Swift 他")
         #expect(Typist.result(of: "Node.js ta") == "Node.js 他")
         #expect(Typist.result(of: "OK,ta", fullWidth: true) == "OK，他")
+    }
+
+    @Test func deletingTheWholeEnglishWordReturnsToChinese() {
+        var typist = Typist()
+        typist.type("Sw")
+        typist.press(.delete)
+        typist.type("o")
+        #expect(typist.document == "So")
+        typist.press(.delete)
+        typist.press(.delete)
+        typist.type("ni")
+        #expect(typist.document == "你")
+        typist.press(.delete)
+        typist.toggleLatin()
+        typist.type("Ok")
+        for _ in 0..<2 { typist.press(.delete) }
+        typist.type("ni")
+        #expect(typist.document == "ni")
     }
 
     @Test func togglingKeepsWhatIsPending() {
