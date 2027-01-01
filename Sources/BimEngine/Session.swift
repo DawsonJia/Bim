@@ -38,8 +38,6 @@ public struct Session: Sendable {
 
     private let table: EncodingTable
     private let nextCharacters: NextCharacters
-    /// English until Shift is tapped again.
-    private var staysLatin = false
     /// An English word that began with a capital letter. It ends where the word ends, or once all
     /// of it is deleted.
     private var latinWordLength = 0
@@ -50,14 +48,6 @@ public struct Session: Sendable {
     public init(table: EncodingTable, nextCharacters: NextCharacters) {
         self.table = table
         self.nextCharacters = nextCharacters
-    }
-
-    public var isLatin: Bool {
-        get { staysLatin || latinWordLength > 0 }
-        set {
-            staysLatin = newValue
-            latinWordLength = 0
-        }
     }
 
     public var hint: Hint? {
@@ -91,12 +81,6 @@ public struct Session: Sendable {
         default:
             return Response(insertion: finish(), isHandled: false)
         }
-    }
-
-    /// Switches between Chinese and English. Returns the text to insert.
-    public mutating func toggleLatin() -> String {
-        isLatin.toggle()
-        return takePending()
     }
 
     /// Starts or stops looking up codes by pinyin. Returns the text to insert.
@@ -149,8 +133,8 @@ public struct Session: Sendable {
 
     private mutating func type(_ character: Character) -> Response {
         if " ,;!?()\"".contains(character) { latinWordLength = 0 }
-        if isLatin {
-            if latinWordLength > 0 { latinWordLength += 1 }
+        if latinWordLength > 0 {
+            latinWordLength += 1
             punctuation.inserted(character)
             return Response(isHandled: false)
         }

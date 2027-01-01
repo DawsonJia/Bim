@@ -15,7 +15,6 @@ final class InputController: IMKInputController {
     static var hesitation: TimeInterval = 0.4
     private static let nextCharactersDuration: TimeInterval = 3
     private static let noticeDuration: TimeInterval = 0.8
-    private static let tapDuration: TimeInterval = 0.4
     private static let wherever = NSRange(location: NSNotFound, length: NSNotFound)
 
     private var session = Session(table: Preferences.shared.table, nextCharacters: Preferences.shared.nextCharacters)
@@ -23,7 +22,6 @@ final class InputController: IMKInputController {
     private var markedText = ""
     /// Where the current code starts on screen.
     private var caret: NSRect?
-    private var shiftPressedAt: TimeInterval?
     /// The next refresh, delayed hint or dismissal. A new event supersedes all three.
     private var panelWork: DispatchWorkItem?
 
@@ -31,6 +29,7 @@ final class InputController: IMKInputController {
 
     override func recognizedEvents(_ sender: Any!) -> Int {
         // Asking for more than key presses turns off InputMethodKit's own handling of clicks.
+        // Modifier changes are only asked for so that macOS can switch to ABC with Caps Lock.
         let events: NSEvent.EventTypeMask = [
             .keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown,
         ]
@@ -39,12 +38,7 @@ final class InputController: IMKInputController {
 
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
         guard let event, let client = sender as? any IMKTextInput else { return false }
-        if event.type == .flagsChanged {
-            if isShiftTap(event) { toggleLatin(client) }
-            return false
-        }
-
-        shiftPressedAt = nil
+        if event.type == .flagsChanged { return false }
         guard event.type == .keyDown else {
             commitComposition(client)
             return false
@@ -69,7 +63,6 @@ final class InputController: IMKInputController {
             Self.active = self
         }
         session.usesFullWidthPunctuation = Preferences.shared.usesFullWidthPunctuation
-        session.isLatin = Preferences.shared.isLatin
     }
 
     override func deactivateServer(_ sender: Any!) {
@@ -93,7 +86,6 @@ final class InputController: IMKInputController {
     }
 
     private func endComposition(_ sender: Any?, commit: Bool) {
-        shiftPressedAt = nil
         let text = session.finish()
         hidePanel()
         if let client = sender as? any IMKTextInput { update(client, inserting: commit ? text : "") }
@@ -139,23 +131,6 @@ final class InputController: IMKInputController {
 
     override func showPreferences(_ sender: Any!) {
         SettingsWindow.show()
-    }
-
-    // MARK: Chinese and English
-
-    /// Shift pressed and released quickly with nothing in between.
-    private func isShiftTap(_ event: NSEvent) -> Bool {
-        let isShift = [kVK_Shift, kVK_RightShift].contains(Int(event.keyCode))
-        let held = event.modifierFlags.intersection([.shift, .control, .option, .command])
-        defer { shiftPressedAt = isShift && held == .shift ? event.timestamp : nil }
-        guard isShift, held.isEmpty, let shiftPressedAt else { return false }
-        return event.timestamp - shiftPressedAt < Self.tapDuration
-    }
-
-    private func toggleLatin(_ client: any IMKTextInput) {
-        update(client, inserting: session.toggleLatin())
-        Preferences.shared.isLatin = session.isLatin
-        refreshPanelSoon(client, notice: session.isLatin ? "英" : "中")
     }
 
     // MARK: Client

@@ -98,12 +98,10 @@ final class Smoke: NSObject, NSApplicationDelegate {
         check("hint hides with the insertion", "\(panelCount())", "0")
 
         text.string = ""
-        await type("ta")
+        await type("tah")
         await tapShift()
-        await type(" git ")
-        await tapShift()
-        await type("hc")
-        check("Shift switches language", text.string, "他 git 好")
+        await type("c")
+        check("Shift alone changes nothing", text.string, "他好")
 
         window.makeFirstResponder(web)
         _ = await javaScript("t.focus()")

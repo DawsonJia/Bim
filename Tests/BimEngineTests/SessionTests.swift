@@ -319,41 +319,13 @@ import Testing
         typist.press(.delete)
         typist.type("ni")
         #expect(typist.document == "你")
-        typist.press(.delete)
-        typist.toggleLatin()
-        typist.type("Ok")
-        for _ in 0..<2 { typist.press(.delete) }
+    }
+
+    @Test func leavingTheFieldEndsAnEnglishWord() {
+        var typist = Typist()
+        typist.type("O")
+        _ = typist.session.finish()
         typist.type("ni")
-        #expect(typist.document == "ni")
-    }
-
-    @Test func togglingKeepsWhatIsPending() {
-        var typist = Typist()
-        typist.type("tah")
-        typist.toggleLatin()
-        #expect(typist.session.isLatin)
-        typist.type(" git commit; ")
-        #expect(typist.document == "他h git commit; ")
-        typist.toggleLatin()
-        typist.type("ta")
-        #expect(typist.document == "他h git commit; 他")
-    }
-
-    @Test func togglingInsideAnEnglishWordReturnsToChinese() {
-        var typist = Typist()
-        typist.type("OK")
-        typist.toggleLatin()
-        typist.type("de")
-        #expect(typist.document == "OK的")
-    }
-
-    @Test func leavingTheFieldEndsAnEnglishWordButNotEnglishMode() {
-        var session = Typist().session
-        _ = session.press(.character("O"))
-        _ = session.finish()
-        #expect(!session.isLatin)
-        _ = session.toggleLatin()
-        _ = session.finish()
-        #expect(session.isLatin)
+        #expect(typist.document == "O你")
     }
 }

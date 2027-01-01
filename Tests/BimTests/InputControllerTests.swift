@@ -95,6 +95,26 @@ import Testing
         #expect(NSEvent.EventTypeMask(rawValue: UInt64(controller.recognizedEvents(client))).contains(.leftMouseDown))
     }
 
+    /// A mode that a stray tap can change looks like a broken bim to someone who types blind.
+    @Test func modifierKeysAloneChangeNothing() {
+        // macOS needs bim to receive them to switch to ABC with Caps Lock.
+        #expect(NSEvent.EventTypeMask(rawValue: UInt64(controller.recognizedEvents(client))).contains(.flagsChanged))
+        type("h")
+        client.resetCalls()
+        let changes: [(Int, NSEvent.ModifierFlags)] = [
+            (kVK_Shift, .shift), (kVK_Shift, []), (kVK_CapsLock, .capsLock), (kVK_CapsLock, []),
+        ]
+        for (key, flags) in changes {
+            let event = NSEvent.keyEvent(
+                with: .flagsChanged, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil,
+                characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: UInt16(key))!
+            #expect(controller.handle(event, client: client) == false)
+        }
+        #expect(client.calls.isEmpty)
+        type("c")
+        #expect(client.document == "好")
+    }
+
     @Test func leavingTheFieldEndsTheCode() {
         type("h")
         controller.deactivateServer(client)
@@ -250,34 +270,6 @@ import Testing
         #expect(client.visibleText == "你。")
     }
 
-    // MARK: Shift
-
-    @Test func tappingShiftSwitchesLanguage() {
-        type("ni")
-        tapShift(for: 0.1)
-        type(" git push ")
-        tapShift(for: 0.1)
-        type("hc")
-        #expect(client.document == "你 git push 好")
-    }
-
-    @Test func holdingShiftOrTypingWithItDoesNotSwitch() {
-        tapShift(for: 1)
-        #expect(!Preferences.shared.isLatin)
-        shift(down: true, at: 10)
-        _ = press("A", code: kVK_ANSI_A, flags: .shift)
-        shift(down: false, at: 10.1)
-        #expect(!Preferences.shared.isLatin)
-    }
-
-    @Test func englishModeFollowsTheUserToTheNextField() {
-        tapShift(for: 0.1)
-        controller.deactivateServer(client)
-        let next = InputController(server: nil, delegate: nil, client: nil)!
-        next.activateServer(client)
-        #expect(next.handle(keyDown("a", code: 0, flags: []), client: client) == false)
-    }
-
     // MARK: Preferences
 
     @Test func choicesSurviveARestart() {
@@ -316,17 +308,5 @@ import Testing
         let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(code), keyDown: true)!
         event.flags = flags
         return NSEvent(cgEvent: event)!
-    }
-
-    private func tapShift(for duration: TimeInterval) {
-        shift(down: true, at: 100)
-        shift(down: false, at: 100 + duration)
-    }
-
-    private func shift(down: Bool, at time: TimeInterval) {
-        let event = NSEvent.keyEvent(
-            with: .flagsChanged, location: .zero, modifierFlags: down ? .shift : [], timestamp: time, windowNumber: 0,
-            context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: UInt16(kVK_Shift))!
-        _ = controller.handle(event, client: client)
     }
 }

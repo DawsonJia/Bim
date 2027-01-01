@@ -43,7 +43,7 @@ private struct GeneralSettings: View {
                 LabeledContent("其他字", value: "字母 控制键 字母")
                 LabeledContent("控制键", value: "空格  ,  .  ;  '  /  [")
                 LabeledContent("忘了编码", value: "Control-Shift-B, 然后输入全拼")
-                LabeledContent("中英文切换", value: "单击 Shift")
+                LabeledContent("中英文切换", value: "Caps Lock, 需在系统设置中开启")
                 LabeledContent("英文单词", value: "以大写字母开头, 到空格为止")
                 LabeledContent("中英文标点切换", value: "Control-句号")
             }

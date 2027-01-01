@@ -12,8 +12,6 @@ final class Preferences: ObservableObject {
     @Published var showsHints: Bool {
         didSet { defaults.set(showsHints, forKey: "showsHints") }
     }
-    /// English mode follows the user from one text field to the next.
-    var isLatin = false
 
     let table: EncodingTable
     let nextCharacters: NextCharacters

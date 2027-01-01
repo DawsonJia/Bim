@@ -37,7 +37,6 @@ struct Typist {
         text.forEach { type(shippedTable.entry(for: $0)!.code) }
     }
 
-    mutating func toggleLatin() { document += session.toggleLatin() }
     mutating func toggleLookup() { document += session.toggleLookup() }
 
     static func result(of keys: String, fullWidth: Bool = false) -> String {
