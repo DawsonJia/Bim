@@ -68,13 +68,22 @@ import Testing
         #expect(shippedTable.character(for: "vj") == "站")
     }
 
-    @Test func onlySyllablesKeepTwoKeysFromMoreFrequentCharacters() {
-        let firstLong = rows.firstIndex { $0[1].count == 3 }!
-        #expect(firstLong > 400)
-        for row in rows[firstLong...] where row[1].count == 2 {
+    @Test func aCharacterKeepsItsOwnFirstKeyUntilThatKeyRunsOut() {
+        func ownFirstKey(_ row: [String]) -> Character {
             let reading = row[2].split(separator: " ")[0]
-            let rivals = rows[..<firstLong].filter { $0[2].split(separator: " ")[0] == reading }
-            #expect(rivals.isEmpty, "\(row[0]) should not have two keys")
+            // 嗯 is typed like en.
+            if reading == "n" || reading == "ng" { return "e" }
+            return [("zh", "v"), ("ch", "i"), ("sh", "u")].first { reading.hasPrefix($0.0) }?.1 ?? reading.first!
+        }
+        let borrowed = rows.indices.filter { rows[$0][1].first != ownFirstKey(rows[$0]) }
+        #expect(borrowed.first! > 1800)
+        for (key, borrowers) in Dictionary(grouping: borrowed, by: { ownFirstKey(rows[$0]) }) {
+            // Everything that starts with the key belongs to characters that are read that way. Only the
+            // best character of a rare syllable may be less frequent than one that had to borrow.
+            for owner in rows.indices where rows[owner][1].first == key {
+                #expect(ownFirstKey(rows[owner]) == key, "\(rows[owner])")
+                #expect(owner < borrowers[0] || rows[owner][1].count == 2, "\(rows[owner])")
+            }
         }
     }
 

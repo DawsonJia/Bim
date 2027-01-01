@@ -278,10 +278,9 @@ def assign_codes(characters: str, readings: dict[str, list[str]]) -> dict[str, s
     """Characters are served in order of frequency, and each takes the best code that is left.
 
     1. A code that spells a syllable goes to the most frequent character read that way.
-    2. The other two-key codes go to the most frequent characters left, with their own first key
-       when possible.
-    3. Everything else gets three keys: its own first and last key when possible, then its own
-       first key, then any.
+    2. Everything else keeps its own first key: two keys if possible, then three keys with its own
+       last key, then any other three.
+    3. Characters whose first key has run out share what other first keys have left.
     """
     anchors = {character: xiaohe(readings[character][0]) for character in characters}
 
@@ -290,29 +289,27 @@ def assign_codes(characters: str, readings: dict[str, list[str]]) -> dict[str, s
 
     two = sorted((a + b for a in LETTERS for b in LETTERS), key=effort)
     three = sorted((a + control + b for control in CONTROLS for a in LETTERS for b in LETTERS), key=effort)
-    three_by_control = {anchor: [anchor[0] + control + anchor[1] for control in CONTROLS] for anchor in two}
     free = dict.fromkeys(two + three)
     codes: dict[str, str] = {}
 
-    def assign(character: str, choices: Iterable[str]) -> bool:
-        code = next((code for code in choices if code in free), None)
-        if code is None:
-            return False
-        del free[code]
-        codes[character] = code
-        return True
+    def assign(choices: Callable[[str], Iterable[str | None]]) -> None:
+        for character in characters:
+            if character in codes:
+                continue
+            code = next((code for code in choices(anchors[character]) if code in free), None)
+            if code is not None:
+                del free[code]
+                codes[character] = code
 
-    for character in characters:
-        anchor = anchors[character]
-        assign(character, filter(None, [anchor, SECOND_ANCHORS.get(anchor)]))
-    for character in characters:
-        if character in codes:
-            continue
-        first, last = anchors[character]
-        if any(len(code) == 2 for code in free):
-            assign(character, [code for code in two if code[0] == first] + two)
-        else:
-            assign(character, three_by_control[first + last] + [code for code in three if code[0] == first] + three)
+    def own(anchor: str) -> Iterator[str]:
+        first, last = anchor
+        yield from (code for code in two if code[0] == first)
+        yield from (first + control + last for control in CONTROLS)
+        yield from (code for code in three if code[0] == first)
+
+    assign(lambda anchor: [anchor, SECOND_ANCHORS.get(anchor)])
+    assign(own)
+    assign(lambda anchor: two + three)
     if free or len(codes) != CAPACITY:
         raise ValueError(f"{len(free)} codes are unassigned")
     return codes

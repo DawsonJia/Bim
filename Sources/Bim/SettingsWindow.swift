@@ -72,7 +72,7 @@ private struct KeyReference: View {
             .frame(maxWidth: .infinity)
             Text("每个音节的两键归这个音最常用的字, 例如 他 ta, 站 vj. 声母是第一键, 韵母是第二键, 蓝色是 zh ch sh.")
             Text("没有声母时先按韵母的首字母: 啊 aa, 爱 ai, 安 an, 昂 ah, 而 er.")
-            Text("剩下的两键码给了其他高频字. 三键码的首尾两键尽量沿用读音, 中间的控制键没有含义.")
+            Text("剩下的两键码给了首键相同的高频字. 三键码的首尾两键尽量沿用读音, 中间的控制键没有含义.")
         }
         .font(.callout)
         .fixedSize(horizontal: false, vertical: true)
