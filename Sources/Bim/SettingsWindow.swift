@@ -41,7 +41,7 @@ private struct GeneralSettings: View {
             Section("按键") {
                 LabeledContent("常用字", value: "字母 字母")
                 LabeledContent("其他字", value: "字母 控制键 字母")
-                LabeledContent("控制键", value: "空格  ,  .  ;  '")
+                LabeledContent("控制键", value: "空格  ,  .  ;  '  /  [")
                 LabeledContent("忘了编码", value: "Control-Shift-B, 然后输入全拼")
                 LabeledContent("中英文切换", value: "单击 Shift")
                 LabeledContent("英文单词", value: "以大写字母开头, 到空格为止")

@@ -9,7 +9,7 @@ Resources/table.txt, one line per character, most frequent first:
     character<TAB>code<TAB>readings
 
     The code is letter + letter or letter + control key + letter. The control keys only add
-    capacity: 26 * 26 + 26 * 5 * 26 = 4056 codes, and every one of them is assigned. The readings
+    capacity: 26 * 26 + 26 * 7 * 26 = 5408 codes, and every one of them is assigned. The readings
     are plain pinyin, the usual one first, and only serve to look a code up.
 
 Resources/next.txt, one line per context:
@@ -92,7 +92,9 @@ MINIMUM_READING_SHARE = 0.005
 
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
 CONTROLS = "; ',."  # in the order they are handed out
-CAPACITY = len(LETTERS) ** 2 * (1 + len(CONTROLS))
+RARE_CONTROLS = "/["  # harder to reach, so only for what does not fit without them
+COMMON_CAPACITY = len(LETTERS) ** 2 * (1 + len(CONTROLS))
+CAPACITY = COMMON_CAPACITY + len(LETTERS) ** 2 * len(RARE_CONTROLS)
 ROWS = ("asdfghjkl", "qwertyuiop", "zxcvbnm")  # in the order they are handed out
 
 INITIALS = {"zh": "v", "ch": "i", "sh": "u"}
@@ -281,18 +283,25 @@ def assign_codes(characters: str, readings: dict[str, list[str]]) -> dict[str, s
     2. Everything else keeps its own first key: two keys if possible, then three keys with its own
        last key, then any other three.
     3. Characters whose first key has run out share what other first keys have left.
+
+    Only when every code without a rare control key is taken do the remaining characters get the
+    codes with one: with their own first and last key, then with their own first key, then any.
     """
     anchors = {character: xiaohe(readings[character][0]) for character in characters}
 
     def effort(code: str) -> int:
         return sum(row for row, keys in enumerate(ROWS) for key in code if key in keys)
 
+    def three_keys(controls: str) -> list[str]:
+        return sorted((a + control + b for control in controls for a in LETTERS for b in LETTERS), key=effort)
+
     two = sorted((a + b for a in LETTERS for b in LETTERS), key=effort)
-    three = sorted((a + control + b for control in CONTROLS for a in LETTERS for b in LETTERS), key=effort)
-    free = dict.fromkeys(two + three)
+    three = three_keys(CONTROLS)
+    rare = three_keys(RARE_CONTROLS)
+    free = dict.fromkeys(two + three + rare)
     codes: dict[str, str] = {}
 
-    def assign(choices: Callable[[str], Iterable[str | None]]) -> None:
+    def assign(characters: str, choices: Callable[[str], Iterable[str | None]]) -> None:
         for character in characters:
             if character in codes:
                 continue
@@ -307,9 +316,13 @@ def assign_codes(characters: str, readings: dict[str, list[str]]) -> dict[str, s
         yield from (first + control + last for control in CONTROLS)
         yield from (code for code in three if code[0] == first)
 
-    assign(lambda anchor: [anchor, SECOND_ANCHORS.get(anchor)])
-    assign(own)
-    assign(lambda anchor: two + three)
+    common, others = characters[:COMMON_CAPACITY], characters[COMMON_CAPACITY:]
+    assign(common, lambda anchor: [anchor, SECOND_ANCHORS.get(anchor)])
+    assign(common, own)
+    assign(common, lambda anchor: two + three)
+    assign(others, lambda anchor: [anchor[0] + control + anchor[1] for control in RARE_CONTROLS])
+    assign(others, lambda anchor: [code for code in rare if code[0] == anchor[0]])
+    assign(others, lambda anchor: rare)
     if free or len(codes) != CAPACITY:
         raise ValueError(f"{len(free)} codes are unassigned")
     return codes

@@ -11,7 +11,7 @@ public struct EncodingTable: Sendable {
     }
 
     /// They only add capacity. Which one a character got says nothing about it.
-    public static let controls: Set<Character> = [" ", ",", ".", ";", "'"]
+    public static let controls: Set<Character> = [" ", ",", ".", ";", "'", "/", "["]
     static let letters = (UInt8(ascii: "a")...UInt8(ascii: "z")).map { Character(UnicodeScalar($0)) }
     static let capacity = letters.count * letters.count * (1 + controls.count)
 

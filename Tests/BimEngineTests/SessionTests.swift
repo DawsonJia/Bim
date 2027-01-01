@@ -33,7 +33,7 @@ import Testing
     }
 
     @Test func controlKeysAreOrdinaryKeysBetweenCodes() {
-        #expect(Typist.result(of: "ta, ta. ta;ta'ta ") == "他, 他. 他;他'他 ")
+        #expect(Typist.result(of: "ta, ta. ta;ta'ta/ta[ta ") == "他, 他. 他;他'他/他[他 ")
         var typist = Typist()
         #expect(typist.session.press(.character(" ")) == Session.Response(isHandled: false))
     }
@@ -184,6 +184,7 @@ import Testing
     @Test func fullWidthPunctuation() {
         #expect(Typist.result(of: "ta,ta.\"ta\"\"ta\"", fullWidth: true) == "他，他。“他”“他”")
         #expect(Typist.result(of: "h,,", fullWidth: true) == "h,，")
+        #expect(Typist.result(of: "ta[l/uta]", fullWidth: true) == "他【璐他】")
     }
 
     @Test func numbersKeepTheirPunctuation() {

@@ -14,14 +14,14 @@ import Testing
                 for control in EncodingTable.controls { codes.insert("\(first)\(control)\(last)") }
             }
         }
-        #expect(codes.count == 4056)
+        #expect(codes.count == 5408)
         #expect(Set(rows.map { $0[1] }) == codes)
-        #expect(Set(rows.map { $0[0] }).count == 4056)
+        #expect(Set(rows.map { $0[0] }).count == 5408)
         #expect(codes.allSatisfy { shippedTable.entry(for: shippedTable.character(for: $0)!)?.code == $0 })
     }
 
     @Test(arguments: [
-        "你\tn1\tni", "你\tNi\tni", "你\tn/i\tni", "你\tn\tni", "你\tn;;i\tni",
+        "你\tn1\tni", "你\tNi\tni", "你\tn-i\tni", "你\tn\tni", "你\tn;;i\tni",
         "你\tde\tni", "的\tni\tni", "你我\tni\tni", "你\tni\t", "你\tni", "",
     ])
     func rejectsInvalidRowsEvenWhenTheTableLooksFull(replacement: String) {
@@ -75,6 +75,7 @@ import Testing
             if reading == "n" || reading == "ng" { return "e" }
             return [("zh", "v"), ("ch", "i"), ("sh", "u")].first { reading.hasPrefix($0.0) }?.1 ?? reading.first!
         }
+        let rows = rows.prefix(4056)
         let borrowed = rows.indices.filter { rows[$0][1].first != ownFirstKey(rows[$0]) }
         #expect(borrowed.first! > 1800)
         for (key, borrowers) in Dictionary(grouping: borrowed, by: { ownFirstKey(rows[$0]) }) {
@@ -85,6 +86,15 @@ import Testing
                 #expect(owner < borrowers[0] || rows[owner][1].count == 2, "\(rows[owner])")
             }
         }
+    }
+
+    @Test func onlyTheRarestCharactersNeedSlashOrBracket() {
+        for (rank, row) in rows.enumerated() {
+            let isRare = row[1].count == 3 && "/[".contains(Array(row[1])[1])
+            #expect(isRare == (rank >= 4056), "\(row)")
+        }
+        #expect(shippedTable.entry(for: "璐")?.code == "l/u")
+        #expect(shippedTable.entry(for: "聂")?.code == "n/p")
     }
 
     @Test func looksUpEveryHomophoneByPinyin() {

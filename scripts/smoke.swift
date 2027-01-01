@@ -16,8 +16,8 @@ private let bim = "me.dawnera.inputmethod.bim.Chinese"
 final class Smoke: NSObject, NSApplicationDelegate {
     private static let keyCodes: [Character: Int] = [
         "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12,
-        "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "=": 24, "-": 27, "o": 31, "u": 32, "i": 34, "p": 35,
-        "\r": 36, "l": 37, "j": 38, "'": 39, "k": 40, ";": 41, ",": 43, "n": 45, "m": 46, ".": 47, " ": 49,
+        "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "=": 24, "-": 27, "o": 31, "u": 32, "[": 33, "i": 34, "p": 35,
+        "\r": 36, "l": 37, "j": 38, "'": 39, "k": 40, ";": 41, ",": 43, "/": 44, "n": 45, "m": 46, ".": 47, " ": 49,
         "\u{8}": 51, "\u{1b}": 53,
     ]
     private static let page = """
@@ -83,8 +83,8 @@ final class Smoke: NSObject, NSApplicationDelegate {
         }
 
         text.string = ""
-        for control in ";', ." { await type("v\(control)j") }
-        check("every control key extends the code", "\(text.string.count) \(text.string.contains("v"))", "5 false")
+        for control in ";', ./[" { await type("v\(control)j") }
+        check("every control key extends the code", "\(text.string.count) \(text.string.contains("v"))", "7 false")
 
         text.string = ""
         await type("h")

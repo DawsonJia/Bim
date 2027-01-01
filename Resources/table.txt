@@ -4054,3 +4054,1355 @@
 皈	z.v	gui
 皋	z.x	gao
 淦	z.z	gan
+箫	x/n	xiao
+璋	v/h	zhang
+捻	n/m	nian
+蜻	q/k	qing
+绮	q/i	qi
+熨	y/y	yun yu
+迸	b/g	beng
+孬	n/c	nao
+捺	n/a	na
+饽	b/o	bo
+毗	p/i	pi
+蹊	x/i	xi qi
+嫦	i/h	chang
+矾	f/j	fan
+钜	j/u	ju
+彗	h/v	hui
+帷	w/w	wei
+潼	t/s	tong
+擀	g/j	gan
+渚	v/u	zhu
+萦	y/k	ying
+贰	e/r	er
+嘬	z/o	zuo chuai
+瘙	s/c	sao
+吩	f/f	fen
+渥	w/o	wo
+藓	x/m	xian
+贻	y/i	yi
+蕨	j/t	jue
+缎	d/r	duan
+傩	n/o	nuo
+嘅	k/d	kai
+轭	e/e	e
+嗔	i/f	chen
+蜓	t/k	ting
+淄	z/i	zi
+踵	v/s	zhong
+赊	u/e	she
+铰	j/n	jiao
+疟	n/t	nve yao
+麝	u[e	she
+簪	z/j	zan
+玮	w[w	wei
+漕	c/c	cao
+褂	g/x	gua
+帛	b[o	bo
+臻	v/f	zhen
+蔫	n[m	nian
+飒	s/a	sa
+癞	l/d	lai la
+诃	h/e	he
+囔	n/h	nang
+荚	j/x	jia
+诣	y[i	yi
+秸	j/p	jie
+箕	j/i	ji
+玷	d/m	dian
+摞	l/o	luo
+蝗	h/l	huang
+璐	l/u	lu
+颧	q/r	quan
+鸾	l/r	luan
+氦	h/d	hai
+裴	p/w	pei
+俪	l/i	li
+讥	j[i	ji
+醚	m/i	mi
+踮	d[m	dian
+抡	l/y	lun
+冽	l/p	lie
+妩	w/u	wu
+裱	b/n	biao
+炳	b/k	bing
+暄	x/r	xuan
+厝	c/o	cuo
+瞰	k/j	kan
+溉	g/d	gai
+貔	p[i	pi
+聂	n/p	nie
+娲	w/a	wa
+禺	y/u	yu ou
+裘	q/q	qiu
+嗲	d/x	dia
+烬	j/b	jin
+鬟	h/r	huan
+纂	z/r	zuan
+嬛	h[r	huan xuan qiong
+扪	m/f	men
+轱	g/u	gu
+蛟	j[n	jiao
+馊	s/z	sou
+跺	d/o	duo
+辊	g/y	gun
+砚	y/j	yan
+蹙	c/u	cu
+皿	m/b	min
+跄	q/l	qiang
+肱	g/s	gong
+圃	p/u	pu
+坳	a/o	ao
+肄	y/d	yi si
+栀	v/i	zhi
+噫	y/f	yi
+绛	j/l	jiang
+鹑	i/y	chun
+搡	s/h	sang
+呤	l/k	ling
+硌	g/e	ge luo
+妲	d/a	da
+礴	b/d	bo
+蛎	l[i	li
+跶	d[a	da
+颚	e[e	e
+叻	l/e	le
+扈	h/u	hu
+菁	j/k	jing
+谚	y[j	yan
+罄	q[k	qing
+魇	y/g	yan
+糍	c/i	ci
+伎	j/a	ji qi
+鳅	q[q	qiu
+邸	d/i	di
+垛	d[o	duo
+貅	x/q	xiu
+猕	m[i	mi
+谑	x/t	xue
+婢	b/i	bi
+迥	j/s	jiong
+鹌	a/n	an
+忿	f[f	fen
+哏	g/f	gen hen
+湮	y/l	yan
+馥	f/u	fu
+潍	w/d	wei
+鸵	t/o	tuo
+枞	c/s	cong zong
+茯	f[u	fu
+跻	j/d	ji
+狞	n/k	ning
+腭	e/a	e
+羌	q[l	qiang
+舀	y/c	yao
+颞	n[p	nie
+垠	y/b	yin
+谙	a[n	an
+聒	g/o	guo
+甬	y/s	yong
+踉	l/l	liang
+蹂	r/z	rou
+锢	g[u	gu
+铮	v/g	zheng
+艮	g[f	gen
+呷	x/x	xia ga
+帼	g[o	guo
+瘘	l/z	lou
+咂	z/a	za
+奄	y[d	yan
+莘	u/f	shen xin
+咣	g/l	guang
+髂	q/x	qia
+炔	q/t	que
+诿	w/k	wei
+镓	j[x	jia
+泔	g[j	gan
+徕	l[d	lai
+腓	f/w	fei
+膻	u/j	shan dan
+潢	h[l	huang
+熘	l/q	liu
+罔	w/h	wang
+亘	g[a	gen
+鳍	q[i	qi
+遑	h/a	huang
+吡	b[i	bi
+莴	w[o	wo
+啶	d/k	ding
+搔	s[c	sao
+漉	l[u	lu
+挎	k/x	kua ku
+忱	i[f	chen
+刍	i/u	chu
+鸢	y/r	yuan
+岱	d/d	dai
+宸	i[d	chen
+霏	f[w	fei
+祉	v[i	zhi
+叟	s[z	sou
+稷	j/f	ji
+偌	r/o	ruo
+璞	p[u	pu
+芡	q/m	qian
+觑	q/u	qu
+衲	n[a	na
+诙	h[v	hui
+戍	u/u	shu
+琦	q/a	qi
+仟	q[m	qian
+噌	c/g	ceng
+缜	v[f	zhen
+蓟	j/g	ji
+阖	h[e	he
+娆	r/c	rao
+瀛	y[k	ying
+鞅	y/h	yang
+骈	p/m	pian
+蹩	b/p	bie
+恁	n/f	nen nin
+寮	l/n	liao
+恪	k/e	ke
+甾	z/d	zai zi
+俐	l/f	li
+绢	j/r	juan
+赂	l/g	lu
+姗	u[j	shan
+铀	y/z	you
+敝	b/l	bi
+晤	w[u	wu
+葚	u[f	shen ren
+隼	s/y	sun
+驲	r/i	ri
+祯	v/d	zhen
+痢	l[f	li
+璇	x[r	xuan
+恣	z[i	zi
+狰	v[g	zheng
+盂	y[u	yu
+弑	u/i	shi
+鲶	n/g	nian
+盅	v[s	zhong
+骶	d[i	di
+蚤	z/c	zao
+蹴	c[u	cu jiu
+氰	q/d	qing
+饯	j/m	jian
+崂	l/c	lao
+囡	n/j	nan
+踞	j[u	ju
+罡	g/h	gang
+躇	i[u	chu
+膺	y[f	ying
+篝	g/z	gou
+躏	l/b	lin
+傣	d[d	dai
+揖	y[g	yi
+浃	j/h	jia
+铢	v[u	zhu
+镳	b[n	biao
+榷	q[t	que
+鲑	g/v	gui
+娑	s/o	suo
+遨	a[o	ao
+榛	v/k	zhen
+痂	j/j	jia
+螈	y[r	yuan
+匾	b/m	bian
+湄	m/w	mei
+俾	b/s	bi
+铣	x[i	xi xian
+踌	i/z	chou
+诲	h/f	hui
+湍	t/r	tuan
+铆	m/c	mao
+冇	m[c	mao
+恺	k[d	kai
+衢	q[u	qu
+霎	u/a	sha
+轼	u[i	shi
+榭	x/p	xie
+髻	j[a	ji
+嫔	p/b	pin
+蝼	l[z	lou
+芮	r/v	rui
+啜	i/o	chuo chuai
+嘌	p/n	piao
+剌	l/a	la
+钣	b/j	ban
+镭	l/w	lei
+鹫	j/q	jiu
+飕	s/f	sou
+萘	n/d	nai
+痧	u[a	sha
+爻	y[c	yao
+睨	n/i	ni
+殇	u/h	shang
+揩	k/a	kai
+泞	n[k	ning
+岌	j[d	ji
+饕	t/c	tao
+淅	x/a	xi
+苕	u/c	shao tiao
+貉	h/c	hao he mo
+唰	u/x	shua
+孺	r/u	ru
+簌	s/u	su
+蓦	m/o	mo
+荨	x/y	xun qian
+泓	h/s	hong
+痨	l[c	lao
+珐	f/a	fa
+缮	u/d	shan
+踊	y[s	yong
+锹	q/n	qiao
+罹	l[g	li
+糅	r[z	rou
+蛹	y[l	yong
+醍	t/i	ti
+盹	d/y	dun
+珞	l[o	luo
+瞿	q/f	qu ju
+竺	v/l	zhu
+叁	s/j	san
+泷	l/s	long shuang
+獗	j[t	jue
+掳	l/t	lu
+酐	g[h	gan
+瑾	j[b	jin
+醐	h[u	hu
+囱	c[s	cong
+峥	v[d	zheng
+鄱	p/o	po
+瓮	w/g	weng
+嗟	j[p	jie
+谔	e/d	e
+谄	i/j	chan
+筏	f[a	fa
+斛	h/k	hu
+粼	l[b	lin
+攸	y[z	you
+涓	j[r	juan
+爿	p/j	pan chuang
+蹉	c[o	cuo
+芍	u[c	shao
+峦	l[r	luan
+戬	j[m	jian
+幔	m/j	man
+圩	w/l	wei xu
+颦	p[b	pin
+刎	w/f	wen
+粿	g[k	guo
+岖	q/g	qu
+浔	x[y	xun
+虱	u/s	shi
+濮	p/a	pu
+钒	f[j	fan
+羲	x/d	xi
+浣	h[a	huan
+佯	y[h	yang
+瘁	c/v	cui
+涣	h[f	huan
+眈	d/j	dan
+旌	j[k	jing
+鲈	l[t	lu
+谕	y/p	yu
+痤	c/a	cuo
+鳃	s/d	sai xi
+黝	y/q	you
+瓯	o/u	ou
+芊	q/h	qian
+掣	i/e	che
+蕃	f/d	fan bo
+浜	b/h	bang
+荠	j[f	ji qi
+兖	y/w	yan
+犒	k/c	kao
+骋	i/g	cheng
+牦	m/h	mao
+跆	t/d	tai
+樽	z/y	zun
+翱	a/d	ao
+瓤	r/h	rang
+菏	h[g	he
+耷	d/f	da
+惴	v/v	zhui
+骛	w/s	wu
+颉	j[g	jie xie jia
+饬	i/i	chi
+佘	u[d	she
+荀	x/f	xun
+犷	g[l	guang
+缄	j[h	jian
+鲲	k/y	kun
+乜	m/p	mie nie
+彳	i[i	chi
+趸	d[y	dun
+桧	g[v	gui hui
+麾	h[h	hui
+灞	b/a	ba
+梏	g[s	gu
+砒	p/f	pi
+黜	i[k	chu
+煸	b[m	bian
+笺	j[j	jian
+殓	l/m	lian
+孪	l/x	luan
+焗	j/e	ju
+涸	h[k	he
+撺	c/r	cuan
+亍	i[l	chu
+鹜	w[d	wu
+麋	m/l	mi
+靳	j/o	jin
+桎	v[j	zhi
+钨	w[f	wu
+霁	j/w	ji
+鳕	x[t	xue
+侗	d/s	dong tong
+鼬	y[o	you
+汴	b[d	bian
+颍	y[p	ying
+髌	b/b	bin
+鞑	d/l	da
+葆	b/c	bao
+腘	g/i	guo
+濠	h[c	hao
+溏	t/h	tang
+剽	p[n	piao
+忖	c/y	cun
+闾	l/v	lv
+啕	t[c	tao
+垭	y/a	ya
+臧	z/h	zang cang
+囿	y[q	you
+驸	f/k	fu
+煜	y[w	yu
+睇	d[f	di
+苣	j[e	ju qu
+悻	x/k	xing
+霭	a/i	ai
+叱	i/p	chi
+砧	v[k	zhen
+蹑	n/l	nie
+瘢	b[j	ban
+恻	c/e	ce
+莠	y/m	you
+忡	i/s	chong
+哞	m/z	mou
+亟	j[o	ji qi
+斓	l/j	lan
+栾	l[x	luan
+镐	g/c	gao hao
+杳	y/n	yao
+踱	d[g	duo
+茈	c[i	ci zi
+蜇	v/e	zhe
+孑	j[w	jie
+蚱	v/a	zha
+饷	x/l	xiang
+铎	d[h	duo
+笆	b[a	ba
+荃	q[r	quan
+脘	w/j	wan
+栩	x/u	xu
+濯	v/o	zhuo zhao
+覃	t/j	tan qin
+蜊	a[f	li
+跎	t[o	tuo
+奚	x/g	xi
+黠	x[x	xia
+纣	v/z	zhou
+咫	v[l	zhi
+蛔	h/i	hui
+氲	y[y	yun
+俨	y/v	yan
+炯	j[s	jiong
+痈	y/x	yong
+谆	v/y	zhun
+嚒	m/e	me
+谶	i/q	chen
+炝	q/j	qiang
+氤	y[b	yin
+纨	w[j	wan
+骜	a/f	ao
+蝌	k[e	ke
+舐	u[k	shi
+埂	g/g	geng
+倏	u[u	shu
+勐	m/g	meng
+佗	t/f	tuo ta
+犄	j/c	ji
+啷	l/h	lang
+眦	z/f	zi
+巽	x/h	xun
+蚪	d/z	dou
+蠡	a[g	li
+钺	y/t	yue
+嵘	r/s	rong
+祂	t/a	ta
+藿	h/o	huo
+凇	s/s	song
+淞	s[s	song
+嘣	b[g	beng
+婵	i[j	chan
+蔺	a[h	lin
+岷	m[b	min
+膘	b[f	biao
+煦	x[u	xu
+琊	y[a	ya
+诌	v[z	zhou
+俎	z/u	zu
+闫	y[m	yan
+豺	i/d	chai
+藐	m/n	miao
+诘	j/v	ji jie
+俸	f/g	feng
+犸	m/a	ma
+绺	l[q	liu
+斡	w[k	wo
+羧	s[o	suo
+餮	t/p	tie
+妳	n[i	ni
+孱	i/t	chan can
+啫	v[e	zhe shi
+隍	h/p	huang
+婺	w[l	wu
+喆	v/p	zhe
+哝	n/s	nong
+黢	q[a	qu
+蜍	i/w	chu
+骥	j/z	ji
+麸	f/l	fu
+咤	v[a	zha
+饹	l[e	le ge
+邺	y/e	ye
+莒	j[c	ju
+苒	r/j	ran
+哌	p/d	pai
+羸	l[w	lei
+雹	b[c	bao
+汩	g/p	gu
+塾	u[l	shu
+觎	y[n	yu
+愠	y[v	yun
+馕	n[h	nang
+舷	x[m	xian
+蹶	j[v	jue
+攫	j[z	jue
+贲	b/f	ben bi
+觊	a[j	ji
+泮	p[j	pan
+稔	r/f	ren
+尕	g/a	ga
+沭	u[s	shu
+醪	a[k	lao
+桅	w[s	wei
+讧	h[s	hong
+瞑	m/k	ming mian
+楹	y[x	ying
+怵	i[e	chu
+柘	v/q	zhe
+裨	b[h	bi pi
+挝	w/e	wo zhua
+喙	h/q	hui
+浚	j/y	jun xun
+鞣	r/a	rou
+镊	n[f	nie
+缇	t[i	ti
+罂	a[l	ying
+枋	f/h	fang
+淖	n[c	nao zhuo chuo
+拄	v/t	zhu
+獒	a/g	ao
+滓	z/k	zi
+掸	d[j	dan shan
+镉	g[e	ge li
+蛭	v/w	zhi
+玥	y[t	yue
+蜚	f/s	fei
+龅	b[k	bao
+赅	g[d	gai
+迩	e[r	er
+俚	a[s	li
+萼	e/f	e
+烨	y[e	ye
+遴	a/e	lin
+谪	v[p	zhe
+耆	q[d	qi
+缰	j[l	jiang
+鬃	z/s	zong
+伫	v[q	zhu
+鲷	d/n	diao
+鳜	g/q	gui jue
+嶙	a/p	lin
+睽	k/v	kui
+滂	p/h	pang
+茱	v[t	zhu
+脲	n/n	niao
+癜	d[l	dian
+瘆	u/p	shen
+驮	t/l	tuo duo
+藜	a/q	li
+锆	g[c	gao
+胄	v[w	zhou
+汆	c[r	cuan
+鼙	p/k	pi
+羿	a/r	yi
+淼	m[n	miao
+偃	a/t	yan
+绔	k/u	ku
+鸨	b[l	bao
+懋	m/s	mao
+髎	l[n	liao
+肓	h/t	huang
+袂	m[w	mei
+岫	x[q	xiu
+癔	a/u	yi
+暹	x/j	xian
+鏖	a/j	ao
+鲢	l[m	lian
+佟	t[s	tong
+瞭	a/w	liao
+煨	w/i	wei
+晗	h/j	han
+砷	u/q	shen
+疽	a/y	ju
+钡	b/w	bei
+垩	e/g	e
+蝰	k[v	kui
+枳	v/b	zhi
+娣	d/q	di
+牠	t[a	ta
+裟	u/t	sha
+豇	e/l	jiang
+袈	e/s	jia
+箴	v/c	zhen
+驷	s/i	si
+鹳	g/r	guan
+偻	o/d	lou lv
+皑	a[i	ai
+疳	g/t	gan
+钼	m/u	mu
+蟀	u/k	shuai
+卅	s[a	sa
+轲	k/f	ke
+郴	i[o	chen
+桡	r[c	rao
+棣	d/t	di dai ti
+牒	d/p	die
+怆	i/l	chuang
+赈	v/m	zhen
+佝	g[z	gou kou
+鹧	v/n	zhe
+砼	t[f	tong
+潞	o/f	lu
+骊	o/g	li
+昱	o/h	yu
+雉	v/x	zhi
+蓑	s/g	suo
+唢	s/k	suo
+跖	v[b	zhi
+捯	d/c	dao
+隽	o/j	juan jun
+翳	o/k	yi
+篦	b[s	bi
+喹	k/g	kui
+矬	c/d	cuo
+旎	n[g	ni
+筵	o/l	yan
+纰	p/l	pi bi
+谟	m[o	mo
+桁	h/g	heng hang
+獭	t[g	ta
+缢	o/s	yi
+舫	f[h	fang
+脍	k/k	kuai
+褚	i[p	chu zhu
+翌	s/t	yi
+蒽	e/n	en
+邝	k/l	kuang
+峋	x[a	xun
+轶	s/w	yi
+蓼	a[e	liao lu
+骐	q[f	qi
+弼	b/e	bi
+泠	l[k	ling
+窈	a[p	yao
+徭	a[q	yao
+鬣	l[p	lie
+醅	p[w	pei
+夙	s[u	su
+炷	v[c	zhu
+卞	b/q	bian pan
+鳟	z[y	zun
+搽	i/a	cha
+钯	b/r	ba pa
+苋	x[d	xian
+蕙	h/w	hui
+倌	g[r	guan
+醌	k[y	kun
+滦	a[r	luan
+皴	c[y	cun
+鸩	v[m	zhen
+佞	n[l	ning
+徉	a[t	yang
+洮	t[l	tao dao
+镣	a[u	liao
+徜	i[h	chang
+邛	q/s	qiong
+觞	u[h	shang
+淙	c/h	cong
+纾	u/w	shu
+仃	d[k	ding
+樵	q[n	qiao
+鸪	g/w	gu
+沏	q[g	qi
+茁	v[o	zhuo
+铋	b/t	bi
+谗	i[q	chan
+劾	h[i	he
+儆	a[w	jing
+囵	l[y	lun
+窕	t/n	tiao yao
+瑄	x[f	xuan
+昕	x/b	xin
+骺	h/z	hou
+锃	z/g	zeng
+纭	a[y	yun
+酊	d/w	ding
+啉	e[a	lin lan
+芫	e[d	yan yuan
+殚	d[e	dan
+菖	i[t	chang
+臬	n[s	nie
+鲱	f[d	fei
+萋	q[h	qi
+咻	x[g	xiu
+沅	e[f	yuan
+祇	q[j	qi zhi
+袤	m[d	mao
+揶	e[g	ye
+嬴	e[h	ying
+龇	z/l	zi
+牍	d/u	du
+睥	p/s	pi bi
+鹬	e[j	yu
+佚	e[k	yi die
+蚬	x[h	xian
+畲	u/y	she
+髁	k/h	ke
+擤	x[k	xing
+涪	f[k	fu
+銮	e[l	luan
+珈	e[s	jia
+砣	t/e	tuo
+蜉	f[l	fu
+彘	v[n	zhi
+髯	r[j	ran
+蟋	x[j	xi
+瓒	z[j	zan
+蛄	g[i	gu
+幄	w/p	wo
+歆	x[b	xin
+褓	b/y	bao
+澹	d[q	dan tan
+襁	q/e	qiang
+靛	d[t	dian
+箩	f[q	luo
+捌	b[e	ba
+獠	f[r	liao
+誊	t/g	teng
+溧	f[t	li
+簕	f[y	le
+诨	h/y	hun
+咛	n/e	ning
+腴	k[u	yu
+佃	d[w	dian tian
+钏	i/r	chuan
+殒	k[w	yun
+诰	g[p	gao
+扦	q/o	qian
+阆	l[h	lang
+锏	o[a	jian
+嗐	h[d	hai
+琛	i[w	chen
+陲	i/v	chui
+燧	s/v	sui
+狒	f[s	fei
+囫	h[o	hu
+滟	o[d	yan
+屙	e/h	e
+糁	s/l	sa san shen
+尻	k[c	kao
+麂	o[f	ji
+祐	o[g	you
+揄	o[h	yu
+溥	p[a	pu
+龛	k[j	kan
+鸮	x[n	xiao
+醴	o[j	li
+颏	k[a	ke
+痱	f/e	fei
+粳	o[k	jing geng
+聩	k[f	kui
+呋	f/i	fu
+疖	o[l	jie
+啮	n/q	nie
+嵴	o[s	ji
+胍	g[x	gua
+碛	q/w	qi
+蜃	u[p	shen
+谌	i[y	chen shen
+噤	r[a	jin
+苫	u[q	shan
+锉	c/j	cuo
+谥	u[r	shi
+忤	w/q	wu
+苄	b[p	bian
+蛏	i[g	cheng
+抻	i/b	chen
+唁	r[d	yan
+沣	f[g	feng
+庖	p/c	pao
+跛	b[q	bo
+毽	r[g	jian
+褛	l[v	lv
+蹒	p[f	pan
+敕	i/m	chi
+跚	u[t	shan
+铤	t[k	ting ding
+歙	u[w	she xi
+窣	s[d	su
+臾	r[k	yu
+蝈	g[q	guo
+焓	h[j	han
+绻	q[e	quan
+谲	r[l	jue
+肼	r[s	jing
+唛	m/d	mai ma
+鎏	s[e	liu
+荏	r[f	ren
+忻	x[s	xin
+弋	s[i	yi
+苜	m[u	mu
+懑	m[f	men
+仞	r/d	ren
+槁	g[t	gao
+缱	q[o	qian
+昇	u/g	sheng
+叵	p[o	po
+靼	d/b	da
+萸	s[p	yu
+氙	x/e	xian
+鹞	s[q	yao
+蓓	b[w	bei
+翊	s[r	yi
+潴	v[v	zhu
+蓿	x/o	xu
+矗	i/n	chu
+舛	i[r	chuan
+钎	q[w	qian
+霰	x/w	xian
+萜	t[p	tie
+褴	l[j	lan
+碣	s[t	jie ya
+筠	s[w	yun jun
+腈	a/b	jing
+橹	a/c	lu
+鲇	n/r	nian
+豸	v[x	zhi zhai
+擘	b[r	bo bai
+嗳	a/k	ai
+荪	s[y	sun
+雎	a/m	ju
+俟	q[y	qi si
+鹄	h[p	hu gu
+傥	t[h	tang
+泫	x[e	xuan
+岬	a/v	jia
+掴	g/k	guai guo
+殄	t/m	tian
+旖	a/x	yi
+樨	x[o	xi
+钿	d/v	dian tian
+柰	n[d	nai
+虬	q/c	qiu
+姝	u[y	shu
+嘧	m[g	mi
+谒	a/z	ye
+芎	x/s	xiong
+吲	e/i	yin shen
+镌	e/o	juan
+淝	f/o	fei
+郦	e/p	li zhi
+楦	x[w	xuan
+绉	e/q	zhou
+熹	x/c	xi
+涿	e/t	zhuo
+畿	e/u	ji
+矸	g[w	gan
+箸	e/w	zhu
+筲	u/b	shao
+闩	u/r	shuan
+鄢	e/y	yan
+檄	x/v	xi
+郧	f/b	yun
+畦	q/v	qi
+侩	k[k	kuai
+阚	h[q	han kan
+槎	i[a	cha
+蒯	k[g	kuai
+勠	f/c	lu
+啖	d[b	dan
+毓	f/m	yu
+苡	f/n	yi
+膦	f/v	lin
+蝻	n[j	nan
+夔	k[h	kui
+洇	f/x	yin
+橇	q/z	qiao
+鲗	z/w	zei
+莅	k/b	li
+铳	i[s	chong
+铨	q[c	quan
+钽	t[j	tan
+擞	s[f	sou
+庾	k/m	yu
+锟	k[s	kun
+瑛	k/n	ying
+牯	g[y	gu
+鲛	k/z	jiao
+孳	z[d	zi
+喏	n[o	nuo re
+桉	a/l	an
+螯	a/s	ao
+嵊	u[g	sheng
+氩	o/e	ya
+谯	q[v	qiao
+杈	i/x	cha
+亳	b[t	bo
+膑	b[b	bin
+绦	t/q	tao
+孀	u/l	shuang
+匐	f/p	fu
+胤	o/i	yin
+狯	k/i	kuai
+瞠	i[b	cheng
+峒	d[s	dong tong
+弭	m[h	mi
+噙	q/b	qin
+鼹	o/o	yan
+笈	o/p	ji
+姘	p[h	pin
+饴	o/q	yi
+珥	e/j	er
+辇	n/u	nian
+楣	m[l	mei
+擢	o/r	zhuo
+抟	t[r	tuan
+鲠	g[g	geng
+廪	o/t	lin
+煅	d[r	duan
+赭	o/w	zhe
+遒	q[x	qiu
+绶	u/z	shou
+郜	g/b	gao
+倜	t/t	ti
+窸	x/z	xi
+眬	l[s	long
+昀	o/y	yun
+襦	r[u	ru
+佤	w[a	wa
+磡	k/p	kan
+菅	r/e	jian
+诹	z/z	zou
+睢	s[v	sui hui
+绀	g/m	gan
+颔	h[t	han
+杓	b[y	biao shao
+砝	f/q	fa
+僭	r/p	jian
+馔	v/r	zhuan
+盥	g/n	guan
+焐	w/r	wu
+忪	s[g	song zhong
+坻	d[n	di chi
+筱	x[c	xiao
+洄	h[w	hui
+篑	k/q	kui
+茭	r/q	jiao
+匍	p[k	pu
+芩	q[b	qin
+铡	r/r	zha
+锑	t/w	ti
+昴	m[s	mao
+喑	r/t	yin
+窠	k/r	ke
+莪	e/k	e
+猗	r/w	yi
+碲	d[v	di
+氚	i[c	chuan
+噘	r/y	jue
+讣	f/r	fu
+甑	z[g	zeng
+蝣	s/b	you
+嘭	p/g	peng
+铯	s/e	se
+荥	x[v	xing ying
+栉	s/m	zhi
+柞	z[o	zuo zha
+埚	g[b	guo
+祚	z[f	zuo
+牝	p[l	pin
+缛	r/g	ru
+壅	s/n	yong
+逵	k/t	kui
+疥	s/x	jie
+绌	i[m	chu
+怄	o[u	ou
+虢	g[m	guo
+瓴	a[b	ling
+澧	a[c	li
+坩	g[n	gan
+涞	a[m	lai
+塬	a[v	yuan
+锲	q/p	qie
+骧	x[l	xiang
+鄞	a[x	yin
+珲	h[y	hui hun
+琏	a[z	lian
+笏	h/b	hu
+腧	u/m	shu
+讫	q[z	qi
+槿	c[f	jin
+蓁	c[g	zhen
+诓	k[l	kuang
+襞	b/v	bi
+肫	v[y	zhun chun
+酞	t[d	tai
+鸷	c[h	zhi
+惇	d[x	dun
+檗	b/x	bo
+莨	c[j	lang liang
+鲳	i[n	chang
+滁	i[v	chu
+荽	s[h	sui
+砭	b/z	bian
+佥	c[k	qian
+荸	b[v	bi
+螋	s[k	sou
+鳐	c[l	yao
+跗	f/t	fu
+竽	e[i	yu
+潸	u/n	shan
+恸	t/y	tong
+靥	e[o	ye
+臜	z[a	za
+豢	h/m	huan
+奘	z[h	zang zhuang
+刽	e[p	gui
+骅	h/x	hua
+浐	i[x	chan
+潲	u/v	shao
+屄	b[x	bi
+狲	s[l	sun
+溱	e[q	qin zhen
+醯	x[z	xi
+沆	h/h	hang
+鲅	b[z	ba
+徇	e[t	xun
+婳	h[x	hua
+橼	e[u	yuan
+沔	m/m	mian
+嘁	e[w	qi
+堇	e[y	jin
+泺	f[b	luo po
+缙	f[c	jin
+氘	d[c	dao
+湟	h/n	huang
+搋	i/k	chuai
+赳	j[q	jiu
+楝	f[m	lian
+嫪	f[n	lao
+汊	i[z	cha
+怏	f[v	yang
+蠼	f[x	qu
+偈	f[z	ji jie
+桢	k[b	zhen
+潋	k[m	lian
+伥	k[n	chang
+嵇	k[x	ji
+嶂	v[h	zhang
+岘	k[z	xian
+毐	a[a	ai
+逑	o[e	qiu
+桷	o[i	jue
+颛	v[r	zhuan
+秣	m/q	mo
+镫	d/g	deng
+啐	c[v	cui qi
+蹚	t[e	tang
+锕	a/a	a
+婧	o[o	jing
+葭	o[p	jia
+岙	a[d	ao
+墒	u[b	shang
+馐	o[q	xiu
+訇	h[b	hong
+狍	p[c	pao
+遽	o[r	ju
+鲩	h[m	huan
+檎	o[t	qin
+镝	d[z	di
+邳	p[s	pi
+鳙	o[w	yong
+炅	o[y	jiong gui
+剜	w/t	wan
+蚩	p[e	chi
+锗	p[p	zhe
+茼	t[q	tong
+鹈	t[t	ti
+凫	f/y	fu
+愎	p[q	bi
+蹇	p[r	jian
+鹚	c/k	ci
+滘	p[t	jiao
+狻	s/r	suan
+糨	p[y	jiang
+椹	u[m	shen zhen
+唷	y/o	yo
+冼	r[e	xian
+猢	h[n	hu
+濉	s/p	sui
+胗	r[i	zhen
+莜	r[p	you
+墀	r[q	chi
+楸	r[r	qiu
+谀	r[t	yu
+籼	r[w	xian
+讴	o/a	ou
+喟	k/w	kui
+馗	k[i	kui qiu
+氡	r[y	dong
+蹼	p/e	pu
+郫	p/p	pi
+芘	p/q	pi bi
+缦	m[j	man
+鸬	s[b	lu
+狺	s[m	yin
+鲽	d[p	die
+鲟	s[n	xun
+艿	n/w	nai
+鲮	s[x	ling
+畈	f[e	fan
+耒	c/p	lei
+郢	c/q	ying
+忾	k[o	kai xi
+卟	b/u	bu
+哚	c/t	duo
+箪	c/w	dan
+芈	m/r	mi
+薹	t[u	tai
+绡	e/b	xiao
+砬	l[a	la
+觐	e/c	jin
+魉	l[l	liang
+叕	e/m	zhuo zhui jue
+呓	e/v	yi
+涔	c/f	cen
+魍	w[h	wang
+崆	k/s	kong
+诂	e/x	gu
+崮	e/z	gu
+刈	o/b	yi
+阡	o/c	qian
+趄	q[p	qie ju
+寤	w/y	wu
+椽	o/m	chuan
+谵	v/j	zhan
+獐	o/n	zhang
+茕	q[s	qiong
+朐	o/v	qu xu chun
+攮	n/y	nang
+佻	t[n	tiao
+椴	o/x	duan
+蕈	o/z	xun
+栎	p/v	li yue
+陟	p/x	zhi
+陉	r/b	xing
+锝	d/e	de
+嘹	r/m	liao
+簋	r/n	gui
+僖	r/x	xi
+荦	t/z	luo
+庑	w[e	wu
+镚	w/b	beng
+魑	w/c	chi
+邬	w[i	wu
+螽	w/m	zhong
+奂	h[z	huan
+悭	w/n	qian
+稞	k[p	ke
+怛	w/v	da
+洵	w/x	xun
+笞	w/z	chi
+悌	t[w	ti
+炜	w[p	wei
+缶	f/z	fou
+褫	z/e	chi
+盱	z/p	xu
+酩	m[k	ming
+滏	f[i	fu
+鹕	z/q	hu
+埕	z/t	cheng
+箬	r[o	ruo
+荻	c[e	di
+疴	k[q	ke
+裾	c[p	ju
+讦	c[q	jie
+铄	u/o	shuo
+茛	c[t	gen
+祜	c[w	hu
+纥	e[b	he ge
+妯	e[c	zhou
+掬	e[m	ju
+裥	e[n	jian
+硖	e[v	xia
+珅	u[n	shen
+肟	w[q	wo
+衾	e[x	qin
+猇	e[z	xiao
+埼	m[r	qi
+摈	m[t	bin
+蠹	d[u	du
+抔	p/z	pou
+蛞	k/o	kuo
+阕	m[y	que
+辋	w[r	wang
+淠	p/r	pi pei
+宥	n[q	you
+芃	p[g	peng
+瑁	m/t	mao
+垓	n[r	gai
+彀	n[t	gou
+琨	k[r	kun
+俳	p[d	pai
+弁	n[u	bian
+邕	n[w	yong
+趔	n[y	lie
+谝	p[m	pian
+骠	p/t	piao biao
+翕	o[b	xi
+隗	w[t	wei kui
+缟	o[c	gao
+蚧	o[m	jie
+阗	t[m	tian
+妁	u[o	shuo
+瓠	o[n	hu huo
+踟	o[v	chi
+粢	z[k	zi ci
+瀣	x[p	xie
+菪	d/h	dang
+晷	o[x	gui
+茑	n[n	niao
+痍	o[z	yi
+铑	p[v	lao
+婕	p[x	jie
+晁	i/c	chao zhao
+睚	p[z	ya
+箅	r[b	bi
+腠	c/z	cou
+镗	t[y	tang
+榉	r[m	ju
+篾	m[p	mie
+郯	t/b	tan
+逡	q/y	qun
+娌	r[n	li
+孖	m[a	ma zi
+蒻	r/k	ruo
+狎	r[v	xia
+黩	r[x	du
+饸	t[b	he
+椁	t[v	guo
+洹	t[x	huan
+樯	t[z	qiang
+囹	u[v	ling
+爨	c/l	cuan
+聿	u[x	yu
+螟	m/y	ming
+辎	z[l	zi
+卺	u[z	jin
+祎	w[b	yi
+茏	w[c	long
+煊	w[m	xuan
+褡	w[n	da
+箐	w[v	qing jing
+牖	w[x	you
+衄	n/v	nv
+卬	a/h	ang yang
+阊	w[z	chang
+殁	m[e	mo
+哕	z[e	hui yue
+荑	t/v	ti yi
+穰	r[h	rang
+篁	z[p	huang
+樾	z[q	yue
+訾	z[s	zi
+玳	z[r	dai
+飨	z[t	xiang
+邗	z[u	han
+趵	z[w	bao bo
+笾	c/b	bian
+埗	b[u	bu
+戕	c/m	qiang
+鹂	c/n	li
+菟	t/u	tu
+濂	c/x	lian
+篙	m/v	gao
+眙	m/x	yi chi
+筚	n/b	bi
+綦	n/x	qi
+耵	n/z	ding
+猷	z/b	you
+蛉	z/m	ling
+鸲	z/n	qu
+鹘	z/v	hu gu
+愆	z/x	qian
+畀	c[b	bi
+殂	c[a	cu
+馓	s[j	san
+蠊	c[c	lian
+卍	w[y	wan
+戡	k[t	kan
+甪	c[m	lu
+罍	c[n	lei
+酆	f[o	feng
+湎	m[m	mian
+皲	j[y	jun
+碇	c[x	ding
+嗍	s/q	suo
+啻	c[z	chi di
+琮	c[d	cong
+鹟	w[g	weng
+圻	m[v	qi yin
+裢	m[x	lian
+蚜	m[z	ya
+溟	m[q	ming
+镧	n[b	lan
+趺	f[p	fu
+伢	n[v	ya
+锒	n[x	lang
+杲	n[z	gao
+栳	z[b	lao
+蜱	p/y	pi
+跹	z[c	xian
+嚅	r/l	ru
+粝	z[m	li
+聍	n[e	ning
+赓	z[n	geng
+湫	z[v	jiao qiu
+闼	t/x	ta
+楫	z[x	ji
+撷	z[z	xie
