@@ -6,13 +6,13 @@ bim 是 macOS 上的确定型中文输入法, 为双盲打设计: 不看键盘, 
 
 ## 安装
 
-需要 Xcode 26 或更新版本, 支持 macOS 13 及以上.
+需要 Xcode 26 或更新版本, 支持 macOS 13 及以上. 不需要开发者账号或证书.
 
 ```sh
 ./scripts/install.sh
 ```
 
-脚本会编译, 签名, 装到 `~/Library/Input Methods/bim.app` 并启用. 第一次安装时 macOS 可能要求手动添加一次: `系统设置 > 键盘 > 文本输入 > 编辑 > + > 简体中文 > bim`. 更新时重跑同一条命令.
+脚本会编译, 装到 `~/Library/Input Methods/bim.app` 并启用. 第一次安装时 macOS 可能要求手动添加一次: `系统设置 > 键盘 > 文本输入 > 编辑 > + > 简体中文 > bim`. 更新时重跑同一条命令.
 
 如果系统设置里开启了 `自动切换到文稿的输入法`, macOS 会为每个应用分别记住输入法, 需要在每个应用里各选一次 bim.
 
@@ -99,11 +99,9 @@ swift test           # 引擎, 输入控制器和提示条
 - `Sources/BimEngine`: 按键到文字的全部规则, 不依赖 AppKit.
 - `Sources/Bim`: InputMethodKit 接入, 提示条和设置.
 
-签名使用个人开发者团队 `DJF2V9SYLV`, 可以用环境变量 `BIM_TEAM` 替换.
-
 ## 待办
 
 - TODO: 在 Chrome, 终端, VS Code 和微信里实际使用一段时间. 这一版目前验证过原生文本框和 WebKit 网页.
 - TODO: 有报告称, macOS 27 上只要有应用占用安全输入 (例如浏览器里聚焦着密码框), 装在 `~/Library` 的输入法就会失效. 还没有在 bim 上复现. 如果遇到, 改装到 `/Library/Input Methods`. 见 [InkFlow #312](https://github.com/nervouna/InkFlow/issues/312).
-- TODO: 分发给别人前改用 Developer ID 签名并公证.
+- TODO: 直接分发编译好的 `.app` 前, 改用 Developer ID 签名并公证. 自己 clone 编译不需要.
 - TODO: V2EX 数据集没有声明用户内容的版权条款. 这里只用了字数统计, 商业分发前再确认一次.
